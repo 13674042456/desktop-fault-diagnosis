@@ -63,6 +63,17 @@ const evAtResult = ref({})
 const lastQA = ref(null)
 
 /**
+ * 已回答的问题总数 —— 问答推进的轮次计数。
+ *
+ * 思考流底栏要显示「已答 N 问」：原来那里写的是「第 N 段」，
+ * 一个没有上下文的裸数字，用户看不出指第几次推理还是第几个问题。
+ * 问答是这个浮层唯一在推进的动作，所以计问答数才有意义。
+ *
+ * 复位时机与 lastQA 一致（清空结果 / 换方向）。
+ */
+const answeredCount = ref(0)
+
+/**
  * 每轮推理后的把握（leading）历史 —— 平台期判据的数据源。
  *
  * 为什么要攒历史：只有答完才知道这一问有没有用（同一问题答「成立」可能跳到 70%、
@@ -174,6 +185,7 @@ watch(result, (v) => {
     userWantsMore.value = false // 清空结果 → 收敛覆盖与手动收手都复位
     userWantsStop.value = false
     lastQA.value = null
+    answeredCount.value = 0
     leadingHistory.value = []
   }
 })
@@ -183,6 +195,7 @@ watch(direction, () => {
   userWantsMore.value = false
   userWantsStop.value = false
   lastQA.value = null
+  answeredCount.value = 0
   leadingHistory.value = []
 })
 
@@ -202,6 +215,7 @@ async function answerNext(value) {
   if (!q || loading.value) return
   // 先记下这一问一答 —— 思考流的日志就是靠它把「结果」和「问题」对上号
   lastQA.value = { symbol: q.symbol, label: q.label || '', value }
+  answeredCount.value += 1
   setState(q.symbol, value)
   try {
     await submit({ openStream: false })
@@ -237,6 +251,7 @@ export function useNextQuestion() {
     verdict,
     userWantsMore,
     lastQA,
+    answeredCount,
     loading,
     // 动作
     answerNext,

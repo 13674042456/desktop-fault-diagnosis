@@ -58,5 +58,8 @@ export const runInfer = (evidences) => post('/chat/rule', { evidences })
 /** 贝叶斯概率推理（Noisy-OR 网络）—— 各结论的置信度，互不排斥、不归一化为 1 */
 export const runBayes = (evidences) => post('/chat/bayes', { evidences })
 
+export const getDSModel = () => get('/knowledge/ds')
+export const runDS = (evidences, reliabilities = {}) => post('/chat/ds', { evidences, reliabilities })
+
 /** 反向问询：给目标结论，问还缺哪些现象 */
 export const runAsk = (goal, evidences = {}) => post('/chat/ask', { goal, evidences })

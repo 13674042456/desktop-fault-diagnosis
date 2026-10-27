@@ -3,7 +3,20 @@
 基于**产生式规则**与**概率推理**的台式机整机故障诊断系统。前端 Vue 3 + Vite，后端 FastAPI，
 知识库含 **283 条规则 / 630 个现象**，采用三值逻辑（true / false / unknown）与 Noisy-OR 贝叶斯网络。
 
+## 版本进度
+
+| 版本 | 内容 | 状态 |
+|---|---|---|
+| v1 | 产生式规则 + 贝叶斯网络（双知识表示） | ✅ 已完成 |
+| **v2** | **产生式推理搜索剪枝优化** | ✅ 已完成 → [`docs/版本2-推理剪枝优化.md`](docs/版本2-推理剪枝优化.md) |
+| **v3** | **内存诊断 D-S 证据融合、可靠度折扣、Yager 冲突修正、混合判定与仿真实验** | **已完成** |
+| v4 | 知识库基础管理（规则增删改查页面） | 待做 |
+| v5 | RAG 模块：远程 PostgreSQL + pgvector、文档上传、向量检索、LLM 自动抽规则入库 | 待做 |
+
 ## 功能
+
+- **D-S 融合实验台**：左栏「融合」进入。对内存条异常 F59，比较标准 Dempster、仅可靠度折扣、折扣＋Yager 三种方案，显示冲突 K、Bel/Pl 与未知量。支持一致/冲突示例、手动修改、导入工作台证据。参数尚未经实机数据标定，示例明确标注为仿真。
+- **混合推理**：保留严格规则结论和 Noisy-OR 置信度，并以 D-S 冲突/未知量给出复测建议。原始结论始终可追溯，不直接平均不同语义的数值。
 
 - **问答式诊断** —— 选一个故障类别 → 思考流里一次问一项（成立 / 不成立）→ 自动重新推理 → 收敛给判断
 - **双推理引擎（并发取回）**
@@ -26,7 +39,7 @@ frontend/          Vue 3 + Vite + Element Plus
   scripts/         自检脚本（纯函数回测）
 backend/           FastAPI
   main.py          接口入口
-  kb_v2/           知识库与推理引擎（engine_v2 规则 / bayes_v2 概率）
+  kb_v2/           知识库与推理引擎（engine_v2 规则 / bayes_v2 概率 / prune_index 剪枝索引）
   legacy_v1/       v1.0 旧版（已下线，保留以备对照）
 docs/              文档与界面截图
 ```
@@ -35,11 +48,14 @@ docs/              文档与界面截图
 
 ### 后端（默认 8000）
 
+在项目根目录执行：
+
 ```bash
-cd backend
-pip install -r requirements.txt
-python run.py backend          # 或 uvicorn main:app --reload --port 8000
+python -m pip install -r backend/requirements.txt
+python run.py backend
 ```
+
+也可进入 `backend/` 后运行 `python -m uvicorn main:app --reload --port 8000`。
 
 健康检查：`curl http://127.0.0.1:8000/api/health`
 
@@ -67,9 +83,25 @@ node scripts/check-fuzzy.mjs        # 模糊搜索 21 项
 后端测试：
 
 ```bash
+python -m pip install httpx  # D-S HTTP 契约测试所需；不影响正常运行
 cd backend
-pytest kb_v2/test_kb.py kb_v2/test_bayes.py
+python -m kb_v2.test_kb       # 知识库 + 引擎回归 56 项
+python -m kb_v2.test_bayes    # 贝叶斯概率 46 项
+python kb_v2/test_adapter.py  # 适配器 14 项
+python -m kb_v2.test_prune    # 版本 2 剪枝：等价性 + 剪枝断言 40 项
+python -m unittest kb_v2.test_ds -v  # D-S 代数、边界、HTTP 契约 15 项
+python -m kb_v2.bench_fusion         # v3 仿真数据、消融、敏感性、剪枝实测
+python kb_v2/bench_prune.py   # 版本 2 基准：规模增长 / 典型场景 / 索引成本
+python kb_v2/bench_charts.py  # 版本 2 图表：4 张 PNG + bench-data.json（报告/PPT 用）
 ```
+
+> 版本 2 的剪枝实现与版本 1 的全表扫描实现（`infer_naive`）**逐字段等价**，
+> `test_prune.py` 拿后者当 oracle 比对 400 组随机观测 + 14 条链式规则。
+> 详见 [`docs/版本2-推理剪枝优化.md`](docs/版本2-推理剪枝优化.md)。
+>
+> 实测数据与插图在 [`docs/charts/`](docs/charts/)：`bench-data.json` 是原始数字，
+> `fig1~fig4` 是浅色版（文档/报告），`dark/` 是深色版（PPT）。
+> 图、JSON、文档正文三者同源，重跑 `bench_charts.py` 一次全更新。
 
 ## 设计说明
 

@@ -161,15 +161,17 @@ function onAsk(goal) {
     />
     <div class="cat-chips">
       <button
-        v-for="c in visibleCats"
+        v-for="(c, i) in visibleCats"
         :key="c"
         type="button"
         class="cat-chip"
         :class="{ on: category?.category === c }"
+        :style="{ '--i': i }"
         :disabled="busy"
         @click="pickCategory(c)"
       >
-        {{ c }}
+        <span class="cat-idx">{{ String(i + 1).padStart(2, '0') }}</span>
+        <span class="cat-name">{{ c }}</span>
       </button>
       <div v-if="!visibleCats.length" class="cat-none faint">
         类别名里没有「{{ catQuery }}」。要按现象找，请用右侧的搜索框。
@@ -243,60 +245,114 @@ function onAsk(goal) {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 9px 12px;
+  padding: 10px 13px;
   margin-bottom: 12px;
   outline: none;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cat-filter::placeholder {
+  color: var(--text-3);
 }
 
 .cat-filter:focus {
   border-color: var(--primary);
-  background: var(--surface);
+  background: var(--surface-solid);
+  box-shadow: 0 0 0 3px var(--primary-soft);
 }
 
-/* 22 个类别 chip：一眼看全 + 可筛选，替代原来的窄下拉 */
+/* 22 个类别：网格卡片（不是扁 chip）——
+   两列排布，每张卡带编号，选中时整块亮起并向外发光。 */
 .cat-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 7px;
 }
 
 .cat-chip {
   appearance: none;
   font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
   font-size: 12.5px;
   line-height: 1.4;
   color: var(--text-2);
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 7px 13px;
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
   cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  position: relative;
+  overflow: hidden;
+  transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease,
+    transform 0.16s ease, box-shadow 0.16s ease;
+  /* 逐个淡入，像面板逐块点亮 */
+  animation: fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 14ms);
+}
+
+.cat-idx {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--text-3);
+  background: var(--surface-3);
+  border-radius: 4px;
+  padding: 1px 4px;
+  line-height: 1.5;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.cat-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cat-chip:hover {
-  color: var(--primary);
+  color: var(--text);
   border-color: var(--primary);
   background: var(--primary-soft);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
 }
 
-/* 选中态：实色实心，全站「可行动 = 蓝」的语言 */
+.cat-chip:hover .cat-idx {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* 选中态：渐变底 + 青色描边 + 外发光 */
 .cat-chip.on {
   color: #fff;
-  background: var(--primary);
-  border-color: var(--primary);
-  font-weight: 500;
+  background: linear-gradient(135deg, var(--primary), #6d5bff);
+  border-color: transparent;
+  font-weight: 600;
+  box-shadow: 0 6px 20px var(--primary-glow);
+}
+
+.cat-chip.on .cat-idx {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .cat-chip:disabled {
   opacity: 0.5;
   cursor: default;
+  transform: none;
 }
 
 .cat-none {
+  grid-column: 1 / -1;
   font-size: 12.5px;
   line-height: 1.7;
+  padding: 10px 2px;
 }
 
 .cat-detail {
@@ -305,6 +361,9 @@ function onAsk(goal) {
   border-radius: var(--radius);
   padding: 14px;
   background: var(--surface-2);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-soft);
 }
 
 .cat-detail-head {
@@ -324,13 +383,15 @@ function onAsk(goal) {
 .dir-flag {
   display: inline-block;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.4px;
   color: #fff;
-  background: var(--primary);
+  background: linear-gradient(135deg, var(--primary), #6d5bff);
   border-radius: 5px;
   padding: 2px 7px;
   margin-right: 6px;
   vertical-align: 1px;
+  box-shadow: 0 2px 10px var(--primary-glow);
 }
 
 .dir-note {
@@ -341,7 +402,9 @@ function onAsk(goal) {
 }
 
 .dir-note b {
-  color: var(--text);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 700;
 }
 
 /* 折叠的参考资料 —— 默认收起的现象/结论清单 */
@@ -356,10 +419,12 @@ function onAsk(goal) {
   font-size: 12.5px;
   color: var(--text-2);
   outline: none;
+  transition: color 0.15s ease;
+  list-style-position: inside;
 }
 
 .fold summary:hover {
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .fold .sym-list {
@@ -375,10 +440,11 @@ function onAsk(goal) {
   color: var(--text-3);
   cursor: pointer;
   padding: 8px 2px 0;
+  transition: color 0.15s ease;
 }
 
 .fold .link.batch:hover {
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .sym-list {
@@ -405,12 +471,13 @@ function onAsk(goal) {
   padding: 6px 9px;
   font-size: 12.5px;
   color: var(--text-2);
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .sym-item:hover {
   border-color: var(--primary);
   color: var(--text);
+  transform: translateX(2px);
 }
 
 .sym-label {
@@ -434,6 +501,7 @@ function onAsk(goal) {
   flex: 0 0 auto;
   font-size: 10.5px;
   color: var(--text-3);
+  font-family: var(--font-mono);
 }
 
 .btn.tiny {
@@ -445,10 +513,11 @@ function onAsk(goal) {
   color: var(--text-2);
   cursor: pointer;
   font-family: inherit;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn.tiny:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 </style>

@@ -26,16 +26,19 @@ from typing import Dict, List, Optional, Union
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from kb_v2 import ask as kb_ask
 from kb_v2 import category_detail as kb_category
 from kb_v2 import infer as kb_infer
 from kb_v2 import infer_probabilities as kb_bayes
+from kb_v2 import invalidate_index as kb_invalidate_index
 from kb_v2 import load as kb_load
 from kb_v2 import reload as kb_reload
+from kb_v2 import rule_index as kb_rule_index
 from kb_v2 import search as kb_search
 from kb_v2 import triage as kb_triage
+from kb_v2.ds_engine import SENSORS, infer_memory
 
 KB = kb_load()
 KB_VERSION = KB.meta.get("version") or "2.0"
@@ -76,6 +79,20 @@ class AskRequest(BaseModel):
     evidences: Dict[str, bool] = Field(default_factory=dict)
 
 
+class DSRequest(BaseModel):
+    model_config = ConfigDict(strict=True, extra='forbid')
+    evidences: Dict[str, bool] = Field(default_factory=dict)
+    reliabilities: Dict[str, float] = Field(default_factory=dict)
+
+    @field_validator('reliabilities')
+    @classmethod
+    def valid_reliabilities(cls, values):
+        import math
+        if any(not math.isfinite(v) or not 0 <= v <= 1 for v in values.values()):
+            raise ValueError('可靠度必须在 [0,1] 内且为有限数')
+        return values
+
+
 def _err(status_code: int, code: str, message: str) -> JSONResponse:
     return JSONResponse(status_code=status_code,
                         content={"status": "error", "code": code, "message": message})
@@ -109,14 +126,23 @@ def _validate_evidences(evidences: Dict[str, bool]) -> Optional[JSONResponse]:
 # ----------------------------------------------------------------------
 @app.get("/api/health")
 def health():
+    """健康检查 + 引擎形态（版本 2 起带剪枝索引规模，便于确认索引已建好）。"""
+    ix = kb_rule_index(KB)
     return {
         "status": "ok",
         "kb_version": KB_VERSION,
         "overlay_version": OVERLAY_VERSION,
         "rules": KB.meta.get("forward_rules"),
         "symbols": KB.meta.get("symbols"),
-        "engine": "三值正向链式推理 + 部分命中",
-        "bayes": "offline",
+        "engine": "三值正向链式推理 + 部分命中（索引 + 议程剪枝）",
+        "engine_version": "v2.0-prune",
+        "prune": {
+            "inverted_index": len(ix.by_symbol),
+            "short_rules": len(ix.short_e),
+            "chain_rules": len(ix.f_rules),
+        },
+        "bayes": "noisy-or-bayes-v1",
+        "ds": "binary-memory-ds-v1",
     }
 
 
@@ -220,6 +246,23 @@ def chat_bayes(req: DiagnoseRequest):
 # ----------------------------------------------------------------------
 # 开发辅助
 # ----------------------------------------------------------------------
+@app.get("/api/knowledge/ds")
+def ds_model():
+    """公开教学证据模型与默认参数，不把假设包装为标定结果。"""
+    return {'target': 'F59', 'sensors': SENSORS, 'calibrated': False}
+
+
+@app.post("/api/chat/ds")
+def chat_ds(req: DSRequest):
+    err = _validate_evidences(req.evidences) if req.evidences else None
+    if err is not None:
+        return err
+    try:
+        return infer_memory(req.evidences, req.reliabilities, KB)
+    except ValueError as exc:
+        return _err(400, 'BAD_DS_INPUT', str(exc))
+
+
 @app.post("/api/knowledge/reload")
 def knowledge_reload():
     """重载 CSV / overlay（开发期改完规则不用重启进程）。

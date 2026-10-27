@@ -83,6 +83,7 @@ const {
   stopped,
   verdict,
   lastQA,
+  answeredCount,
   answerNext,
   wantMore,
   stopAsking,
@@ -137,6 +138,53 @@ async function rerun() {
 
 /* ------------------------------------------------------------------ */
 /* 把结果体摊平成「一行一动作」的日志                                    */
+/**
+ * 阶段轨道 —— 常驻在面板顶部，回答「现在走到哪一步了」。
+ *
+ * 之前只有底栏一行「第 N 段」，那是个没有上下文的裸数字：
+ * 用户看不出「第 2 段」指第 2 次推理、还是第 2 个问题。
+ * 换成四个有名字的阶段，谁亮着就是当前位置：
+ *   选方向 → 采证 → 推理 → 定性
+ *
+ * state: done（已完成）/ active（当前）/ todo（未到）
+ */
+const phaseTrack = computed(() => {
+  const hasDir = !!direction.value
+  const obsN = observedList.value.length
+  const hasResult = !!result.value
+  const v = verdict.value
+  const hasVerdict = !!v
+
+  return [
+    {
+      key: 'dir',
+      label: '选方向',
+      value: hasDir ? direction.value.name : '',
+      state: hasDir ? 'done' : 'active',
+    },
+    {
+      key: 'obs',
+      label: '采证',
+      value: obsN ? `${obsN} 项` : '',
+      state: obsN ? 'done' : hasDir ? 'active' : 'todo',
+    },
+    {
+      key: 'infer',
+      label: '推理',
+      value: hasResult
+        ? `${result.value.stats?.evaluated ?? 0}/${result.value.stats?.rules ?? 0} 条`
+        : '',
+      state: hasResult ? 'done' : obsN ? 'active' : 'todo',
+    },
+    {
+      key: 'verdict',
+      label: '定性',
+      value: hasVerdict ? `${v.percent}%` : '',
+      state: hasVerdict ? (v.percent >= CONFIDENT_PERCENT ? 'done' : 'active') : 'todo',
+    },
+  ]
+})
+
 /* ------------------------------------------------------------------ */
 function buildLines(res, obs, q, qa, improve) {
   const out = []
@@ -158,9 +206,10 @@ function buildLines(res, obs, q, qa, improve) {
         ? `已进入方向「${direction.value.name}」`
         : '等待开始 —— 先选方向或标注现象',
     })
+    /* 「问题：XXX」**不重复**了 —— 底部提问卡已经把同一个问题大字摆着。
+       日志区再写一遍，用户会看到同一句话出现两次（截图中就是这个现象）。 */
     if (q) {
-      out.push({ cls: 'qa', tag: q.symbol, text: `问题：${q.label || '（未命名现象）'}` })
-      out.push({ cls: 'miss', text: '等待你的回答：成立 / 不成立' })
+      out.push({ cls: 'miss', text: '底部已给出本轮要确认的现象，等你回答。' })
     }
     return out
   }
@@ -212,6 +261,20 @@ function buildLines(res, obs, q, qa, improve) {
   /* 冲突提示（事实之间互相矛盾时后端会给出） */
   for (const c of conflicts) out.push({ cls: 'warn', text: c.message })
 
+  /* 引擎侧的开销（版本 2 剪枝）：这一轮真正核对了多少条规则。
+     放在「规则检索」块的正下方 —— 命中几条是结果，评估几条是代价，
+     两句挨着看才知道「只算了 16 条就得到这些结论」。
+     老后端没有 stats 字段时不显示这一行。 */
+  const st = res.stats
+  if (st && st.rules) {
+    out.push({
+      cls: 'miss',
+      text:
+        `规则检索 · 索引剪枝后实际评估 ${st.evaluated} / ${st.rules} 条规则` +
+        `（省下 ${Math.round((st.prune_rate || 0) * 100)}%）`,
+    })
+  }
+
   /* ③ 当前判断 —— 有证据支撑的概率排名（口径与头部、底部概率条一致）。
      带「较上轮 ±X%」：不改动的轮次能一眼看出停滞，
      平台的自动停止（连续 3 轮 <5%）就不是突然发生。 */
@@ -224,10 +287,10 @@ function buildLines(res, obs, q, qa, improve) {
     out.push({ cls: 'done', text: `当前判断 · 把握 ${v.percent}%${delta} · ${v.fault}` })
   }
 
-  /* ④ 继续提问 —— 没有下一问就收尾 */
-  if (q) {
-    out.push({ cls: 'ask', tag: q.symbol, text: `继续提问：${q.label || '（未命名现象）'}` })
-  } else {
+  /* ④ 下一问 —— **不重复**底部提问卡的内容。
+     日志区说「继续提问：XXX」、底部再说一遍「下一步 XXX」，同一句话出现两次；
+     底部本来就是全屏唯一的提问处，日志区不需要重复。 */
+  if (!q) {
     out.push({ cls: 'miss', text: '没有可继续提问的现象了' })
   }
   return out
@@ -244,9 +307,18 @@ const hitCount = computed(() =>
     0
   )
 )
-const progress = computed(() =>
-  sessionNo.value === 0 ? '就绪' : `第 ${sessionNo.value} 段${finished.value ? '' : ' · 回放中'}`
-)
+/**
+ * 底栏进度文案。
+ *
+ * 原来是「第 1 段」—— 一个没有上下文的裸数字，用户看不懂「第几段」指什么。
+ * 改成「已答 N 问」：问答是这个浮层唯一在推进的东西，问答数才有意义。
+ * 推理轮次已经由顶部的阶段轨道承担了（「推理」那一格显示评估了多少条规则）。
+ */
+const progress = computed(() => {
+  if (sessionNo.value === 0) return '就绪'
+  const asked = answeredCount.value
+  return asked ? `已答 ${asked} 问 · 第 ${sessionNo.value} 轮推理` : `第 ${sessionNo.value} 轮推理`
+})
 const stagedCount = computed(() => staged.value.length)
 /** 本段是否已经打完了（决定「跳过」按钮是否显示） */
 const currentDone = computed(() => finished.value)
@@ -408,23 +480,12 @@ onBeforeUnmount(() => {
 
   <aside class="stream" :class="{ open: streamOpen }">
     <header class="st-head">
+      <!-- 终端窗口三色点：纯装饰，暗示「这是一台跑推理的机器」 -->
+      <span class="st-dots" aria-hidden="true">
+        <i /><i /><i />
+      </span>
       <span class="st-pulse" />
       <span class="st-title">推理思考流</span>
-      <!-- 口径统一：有概率判断时优先展示「把握」，规则统计退居后备 ——
-           否则会出现「判断已定 46.4%」和「结论 0」同屏打架 -->
-      <span
-        class="st-meta"
-        :title="verdict ? `${verdict.fault}（把握 ${verdict.percent}%）` : ''"
-      >
-        <template v-if="verdict">把握 {{ verdict.percent }}% · {{ verdict.fault }}</template>
-        <template v-else-if="result && (result.fired_count || hitCount)">
-          规则 {{ result.fired_count }} · 结论 {{ hitCount }}
-        </template>
-        <!-- 有结果但既没命中规则、也没有证据支撑的概率判断 ——
-             直接说「证据不足」，比「规则 0 · 结论 0」不容易被误读成出错 -->
-        <template v-else-if="result">尚无结论 · 证据不足</template>
-        <template v-else>未推理</template>
-      </span>
       <div class="st-tools">
         <button type="button" class="st-btn" title="清屏后重打最新一次推理" @click="replay">
           重播
@@ -443,6 +504,41 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </header>
+
+    <!-- 状态条：口径统一 —— 有概率判断时优先展示「把握」，规则统计退居后备。
+         否则会出现「判断已定 46.4%」和「结论 0」同屏打架。
+         这是**独立一行**而不是塞在标题旁边：塞进去时标题会被状态挤到只剩一个色块。 -->
+    <div class="st-status">
+      <span class="st-status-lead">
+        <template v-if="verdict">{{ verdict.fault }}</template>
+        <template v-else-if="result && (result.fired_count || hitCount)">
+          规则命中 {{ result.fired_count }} 条
+        </template>
+        <template v-else-if="result">尚无结论 · 证据不足</template>
+        <template v-else>未推理</template>
+      </span>
+      <span v-if="verdict" class="st-status-pct">{{ verdict.percent }}%</span>
+      <span v-else-if="result" class="st-status-sub">
+        结论 {{ hitCount }} · 剪枝 {{ Math.round((result.stats?.prune_rate || 0) * 100) }}%
+      </span>
+    </div>
+
+    <!-- 阶段轨道：把「现在走到哪一步」常驻在面板里。
+         之前只有一行「第 N 段」浮在底栏，没有上下文，
+         用户不知道「第 2 段」是指第 2 次推理还是第 2 个问题。
+         这里改成四个有名字的阶段，谁亮着就是当前位置。 -->
+    <ol class="st-phases">
+      <li
+        v-for="p in phaseTrack"
+        :key="p.key"
+        class="ph-item"
+        :class="p.state"
+      >
+        <span class="ph-dot" />
+        <span class="ph-label">{{ p.label }}</span>
+        <span v-if="p.value" class="ph-value">{{ p.value }}</span>
+      </li>
+    </ol>
 
     <div ref="bodyEl" class="st-body" @scroll.passive="onScroll">
       <div
@@ -561,6 +657,10 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
+      <!-- 提问卡：把「编码 / 现象名 / 两个按钮」做成**一张卡**。
+           之前它们是三个平级的 flex 子项，现象名（.qa-name）被 .qa-code 的
+           背景色盖住一半，截图里那行字几乎全黑 —— 卡片化之后各占各的行，
+           现象名是全宽的，永远读得清。 -->
       <div v-else-if="next" class="st-qa" :class="{ busy: loading }">
         <div class="qa-head">
           <span class="qa-kicker">下一步</span>
@@ -569,42 +669,40 @@ onBeforeUnmount(() => {
           <button type="button" class="qa-link end" @click="stopAsking">先看结论</button>
         </div>
 
-        <div class="qa-q">
-          <span class="qa-code">{{ next.symbol }}</span>
-          <span class="qa-name">{{ next.label || '（未命名现象）' }}</span>
-        </div>
+        <div class="qa-card">
+          <div class="qa-card-top">
+            <span class="qa-code">{{ next.symbol }}</span>
+            <span class="qa-ask">请确认这一项实测结果</span>
+          </div>
+          <div class="qa-name">{{ next.label || '（未命名现象）' }}</div>
 
-        <!-- 只有问题本体与两个按钮。
-             不预告目标结论（「若成立 → 候选：…」），也不显示规则语义式 ——
-             答案是最后一次性给的（日志的「当前判断」行 + 底部概率条 + 判断已定），
-             问答区只负责问。 -->
-
-        <div class="qa-acts">
-          <button
-            type="button"
-            class="qa-btn y"
-            :disabled="loading || !finished"
-            :title="!finished ? '思考流还在输出，读完再答（或点右上角「跳过」）' : ''"
-            @click="answerNext(true)"
-          >
-            成立
-          </button>
-          <button
-            type="button"
-            class="qa-btn n"
-            :disabled="loading || !finished"
-            :title="!finished ? '思考流还在输出，读完再答（或点右上角「跳过」）' : ''"
-            @click="answerNext(false)"
-          >
-            不成立
-          </button>
-          <span class="qa-tip">
-            <template v-if="loading">推理中…</template>
-            <template v-else-if="!finished">正在输出，读完再答…</template>
-            <template v-else>
-              自动下一问<template v-if="ranked.length > 1"> · 还有 {{ ranked.length - 1 }} 问</template>
-            </template>
-          </span>
+          <div class="qa-acts">
+            <button
+              type="button"
+              class="qa-btn y"
+              :disabled="loading || !finished"
+              :title="!finished ? '思考流还在输出，读完再答（或点右上角「跳过」）' : ''"
+              @click="answerNext(true)"
+            >
+              成立
+            </button>
+            <button
+              type="button"
+              class="qa-btn n"
+              :disabled="loading || !finished"
+              :title="!finished ? '思考流还在输出，读完再答（或点右上角「跳过」）' : ''"
+              @click="answerNext(false)"
+            >
+              不成立
+            </button>
+            <span class="qa-tip">
+              <template v-if="loading">推理中…</template>
+              <template v-else-if="!finished">正在输出，读完再答…</template>
+              <template v-else>
+                自动下一问<template v-if="ranked.length > 1"> · 还有 {{ ranked.length - 1 }} 问</template>
+              </template>
+            </span>
+          </div>
         </div>
       </div>
 
@@ -653,7 +751,9 @@ onBeforeUnmount(() => {
 .st-mask {
   position: fixed;
   inset: 0;
-  background: rgba(12, 15, 20, 0.26);
+  background: rgba(4, 7, 14, 0.6);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   z-index: 1880;
 }
 
@@ -662,16 +762,37 @@ onBeforeUnmount(() => {
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(580px, 94vw);
+  width: min(560px, 92vw);
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  border-left: 1px solid var(--border);
-  box-shadow: -10px 0 44px rgba(10, 14, 22, 0.18);
+  /* 终端底：比页面底色更深，形成「独立的一台机器」的感觉 */
+  background: linear-gradient(180deg, rgba(11, 16, 30, 0.97), rgba(7, 10, 18, 0.98));
+  border-left: 1px solid var(--border-strong);
+  box-shadow: -20px 0 70px rgba(0, 0, 0, 0.6), -1px 0 0 0 var(--primary-glow) inset;
   transform: translateX(101%);
   transition: transform 0.38s cubic-bezier(0.22, 0.61, 0.36, 1);
   z-index: 1900;
   will-change: transform;
+}
+
+/* 左侧一道青色竖光带 */
+.stream::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--accent) 18%,
+    var(--primary) 52%,
+    var(--violet) 82%,
+    transparent
+  );
+  opacity: 0.75;
+  pointer-events: none;
 }
 
 .stream.open {
@@ -684,11 +805,13 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 17px 22px;
+  padding: 15px 20px;
   border-bottom: 1px solid var(--border);
   overflow: hidden;
+  background: rgba(20, 27, 46, 0.6);
 }
 
+/* 标题栏底部的扫描光带 */
 .st-head::after {
   content: '';
   position: absolute;
@@ -696,9 +819,9 @@ onBeforeUnmount(() => {
   bottom: 0;
   height: 2px;
   width: 100%;
-  background: linear-gradient(90deg, transparent, var(--primary), transparent);
-  opacity: 0.65;
-  animation: sweep 2.6s linear infinite;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.7;
+  animation: sweep 3.2s linear infinite;
 }
 
 @keyframes sweep {
@@ -710,39 +833,181 @@ onBeforeUnmount(() => {
   }
 }
 
+/* 终端窗口三色点 */
+.st-dots {
+  display: inline-flex;
+  gap: 5px;
+  flex: 0 0 auto;
+  margin-right: 2px;
+}
+
+.st-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+  opacity: 0.75;
+}
+.st-dots i:nth-child(2) {
+  background: var(--warning);
+}
+.st-dots i:nth-child(3) {
+  background: var(--success);
+}
+
 .st-pulse {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--primary);
-  box-shadow: 0 0 0 0 var(--primary);
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
   animation: pulse 1.8s ease-out infinite;
   flex: 0 0 auto;
 }
 
 @keyframes pulse {
   70% {
-    box-shadow: 0 0 0 7px rgba(58, 111, 247, 0);
+    box-shadow: 0 0 0 8px rgba(34, 211, 238, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(58, 111, 247, 0);
+    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0);
   }
 }
 
 .st-title {
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   color: var(--text);
+  letter-spacing: 0.4px;
+  flex: 0 0 auto;
 }
 
-.st-meta {
-  font-size: 12.5px;
-  color: var(--text-3);
-  flex: 1;
+/* ---------- 状态条 ----------
+   原来是标题右边的一个 span，flex:1 会把标题挤成一小块，
+   而且「未推理 / 把握 46%」用的是等宽字体 + 发光，
+   视觉权重比标题还重 —— 截图里看起来就像「未推理」才是标题。
+   改成标题**下方独立一行**：左边结论名，右边百分比。 */
+.st-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10, 15, 28, 0.5);
+  flex: 0 0 auto;
+}
+
+.st-status-lead {
+  flex: 1 1 auto;
   min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.st-status-pct {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: 0 0 18px var(--accent-soft);
+}
+
+.st-status-sub {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+/* ---------- 阶段轨道 ----------
+   四个有名字的阶段，回答「现在走到哪一步了」。
+   之前只有底栏一行「第 N 段」的裸数字，看不出上下文。 */
+.st-phases {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--border);
+  background: rgba(8, 12, 22, 0.42);
+  flex: 0 0 auto;
+}
+
+.ph-item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 4px 10px;
+  /* 阶段之间用一条细线连起来 */
+  border-right: 1px solid var(--border);
+}
+
+.ph-item:last-child {
+  border-right: none;
+}
+
+.ph-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  flex: 0 0 auto;
+}
+
+.ph-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  letter-spacing: 0.3px;
+}
+
+.ph-value {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-3);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+/* 当前阶段：青点 + 发光 */
+.ph-item.active .ph-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: pulse 1.8s ease-out infinite;
+}
+
+.ph-item.active .ph-label {
+  color: var(--accent);
+}
+
+.ph-item.active .ph-value {
+  color: var(--text-2);
+}
+
+/* 已完成：绿点 */
+.ph-item.done .ph-dot {
+  background: var(--success);
+  border-color: var(--success);
+  box-shadow: 0 0 7px var(--success-soft);
+}
+
+.ph-item.done .ph-label {
+  color: var(--text-2);
 }
 
 .st-tools {
@@ -755,41 +1020,46 @@ onBeforeUnmount(() => {
 .st-btn {
   appearance: none;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--text-2);
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 7px;
   padding: 5px 10px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .st-btn:hover {
-  color: var(--primary);
-  border-color: var(--primary);
-}
-
-.st-btn.close {
-  padding: 5px 10px;
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 /* ---------- 日志区 ---------- */
 .st-body {
   flex: 1;
   overflow-y: auto;
-  padding: 16px 22px 22px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 15px;
-  line-height: 1.78;
+  padding: 16px 20px 22px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.8;
   scroll-behavior: smooth;
+  /* 终端底纹：极淡的横向扫描线 */
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    transparent 27px,
+    rgba(122, 152, 214, 0.028) 27px,
+    rgba(122, 152, 214, 0.028) 28px
+  );
 }
 
 /* 每行是一个网格：第一列固定宽度放编号，第二列放正文与说明。
    固定列宽是关键 —— 否则 R10 与 R108-O1 宽度不同，正文左边缘会参差。 */
 .line {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 72px minmax(0, 1fr);
   column-gap: 10px;
   align-items: baseline;
   padding: 2px 0;
@@ -815,26 +1085,29 @@ onBeforeUnmount(() => {
   }
 }
 
+/* 编号标签：发光小徽章 */
 .l-tag {
   grid-column: 1;
   justify-self: stretch;
   text-align: center;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11.5px;
+  font-weight: 700;
   letter-spacing: 0.2px;
   padding: 1px 4px;
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--surface-3);
   color: var(--text-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  border: 1px solid var(--border);
 }
 
 /* 没有编号的行同样占位，让正文左边缘整列对齐 */
 .l-tag.empty {
   background: transparent;
   padding: 0;
+  border-color: transparent;
 }
 
 .l-text {
@@ -849,11 +1122,12 @@ onBeforeUnmount(() => {
    不能抢过正文，但必须能看全（这是命题逻辑的语义展示，不是装饰） */
 .l-expr {
   grid-column: 2;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--text-3);
   word-break: break-all;
   padding-top: 1px;
+  opacity: 0.85;
 }
 
 /* 补充说明固定落在第二行、与主句同一左边缘。
@@ -864,7 +1138,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.65;
   color: var(--text-3);
 }
@@ -897,7 +1171,7 @@ onBeforeUnmount(() => {
    否则用户会以为这些都是待办（这正是被嫌「要点的东西太多」的老毛病） */
 .gap-row.self {
   padding-left: 7px;
-  border-left: 2px solid var(--primary);
+  border-left: 2px solid var(--accent);
 }
 
 .gap-row.self .gi-label {
@@ -908,11 +1182,12 @@ onBeforeUnmount(() => {
 /* 只给编号不给名字是没用的 —— 用户看不懂 E18 是什么 */
 .gi-code {
   flex: 0 0 auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2px;
-  color: var(--primary);
+  color: var(--accent);
+  text-shadow: 0 0 12px var(--accent-soft);
 }
 
 /* 现象名允许折行，不用省略号截断 ——
@@ -971,7 +1246,7 @@ onBeforeUnmount(() => {
 /* 触发规则行的小动作符 */
 .line.fire .l-text::before {
   content: '▸ ';
-  color: var(--primary);
+  color: var(--accent);
 }
 
 /* 分节标题 */
@@ -980,8 +1255,10 @@ onBeforeUnmount(() => {
 }
 
 .line.phase .l-text {
-  color: var(--primary);
-  font-weight: 600;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-shadow: 0 0 16px var(--accent-soft);
 }
 
 .line.scan .l-text {
@@ -1011,7 +1288,7 @@ onBeforeUnmount(() => {
 }
 
 .line.chain .n-meta {
-  color: var(--primary);
+  color: var(--accent);
 }
 
 /* 无触发 / 截断 */
@@ -1032,7 +1309,7 @@ onBeforeUnmount(() => {
 }
 
 .line.ask .n-meta {
-  color: var(--primary);
+  color: var(--accent);
 }
 
 /* 冲突 */
@@ -1042,20 +1319,20 @@ onBeforeUnmount(() => {
 
 /* 收敛 */
 .line.done {
-  margin-top: 10px;
-  padding-top: 8px;
+  margin-top: 10px 0 4px;
+  padding-top: 9px;
   border-top: 1px dashed var(--border);
 }
 
 .line.done .l-text {
   color: var(--success);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* 「本段还在打」的占位提示 */
 .line.waiting .l-text {
   color: var(--text-3);
-  font-size: 13px;
+  font-size: 12.5px;
   animation: pulse-dim 1.4s ease-in-out infinite;
 }
 
@@ -1080,17 +1357,19 @@ onBeforeUnmount(() => {
 
 .line.sep .l-text {
   color: var(--text-3);
-  font-size: 12.5px;
-  letter-spacing: 0.3px;
+  font-size: 12px;
+  letter-spacing: 0.4px;
 }
 
+/* 光标：青色发光方块 */
 .caret {
   display: inline-block;
   width: 7px;
   height: 14px;
   margin-left: 2px;
   vertical-align: -2px;
-  background: var(--primary);
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
   animation: blink 1s steps(2, start) infinite;
 }
 
@@ -1106,12 +1385,14 @@ onBeforeUnmount(() => {
   flex-direction: column;
   flex: 0 0 auto;
   border-top: 1px solid var(--border);
-  background: var(--surface);
+  background: rgba(13, 18, 32, 0.92);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
 }
 
 /* --- 当前判断：概率条（全站唯一概率视图） --- */
 .qa-judge {
-  padding: 13px 22px 8px;
+  padding: 13px 20px 8px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -1120,14 +1401,15 @@ onBeforeUnmount(() => {
   align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 8px;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .qj-kicker {
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.3px;
-  color: var(--primary);
+  letter-spacing: 0.5px;
+  color: var(--accent);
+  text-shadow: 0 0 14px var(--accent-soft);
 }
 
 .qj-note {
@@ -1145,18 +1427,18 @@ onBeforeUnmount(() => {
   text-align: left;
   background: none;
   border: none;
-  padding: 3px 0;
+  padding: 4px 0;
   cursor: pointer;
 }
 
 .qj-row:hover .qj-name {
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .qj-caret {
   flex: 0 0 auto;
   font-size: 11.5px;
-  color: var(--primary);
+  color: var(--accent);
 }
 
 /* ---- 推导（默认折叠，点开才占地方） ---- */
@@ -1183,15 +1465,15 @@ onBeforeUnmount(() => {
 
 .qjr-id {
   flex: 0 0 auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .qjr-expr {
   flex: 1 1 100%;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.55;
   color: var(--text-2);
@@ -1217,8 +1499,8 @@ onBeforeUnmount(() => {
 }
 
 .qjr-sum b {
-  color: var(--primary);
-  font-weight: 600;
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .qjr-note {
@@ -1243,34 +1525,38 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
+/* 概率条：霓虹渐变 + 光晕 */
 .qj-bar {
   flex: 1 1 110px;
   height: 8px;
   border-radius: 999px;
   background: var(--surface-3);
   overflow: hidden;
+  border: 1px solid var(--border);
 }
 
 .qj-bar i {
   display: block;
   height: 100%;
-  background: var(--primary);
+  background: linear-gradient(90deg, var(--primary), var(--accent));
   border-radius: 999px;
+  box-shadow: 0 0 12px var(--primary-glow);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .qj-pct {
   flex: 0 0 auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--accent);
 }
 
 /* --- 一步步问：浮层里唯一的回答入口 --- */
 .st-qa {
-  padding: 15px 22px 16px;
+  padding: 15px 20px 16px;
   border-bottom: 1px solid var(--border);
-  background: linear-gradient(180deg, var(--primary-soft) 0%, transparent 78%);
+  background: linear-gradient(180deg, var(--primary-soft) 0%, transparent 82%);
   transition: opacity 0.18s ease;
 }
 
@@ -1283,7 +1569,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(
     180deg,
     var(--success-soft, var(--surface-2)) 0%,
-    transparent 78%
+    transparent 82%
   );
 }
 
@@ -1298,8 +1584,8 @@ onBeforeUnmount(() => {
 .qa-kicker {
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.3px;
-  color: var(--primary);
+  letter-spacing: 0.6px;
+  color: var(--accent);
   flex: 0 0 auto;
 }
 
@@ -1319,7 +1605,7 @@ onBeforeUnmount(() => {
   flex: 0 0 auto;
   font-family: inherit;
   font-size: 12.5px;
-  color: var(--primary);
+  color: var(--accent);
   background: none;
   border: none;
   padding: 0;
@@ -1329,7 +1615,7 @@ onBeforeUnmount(() => {
 }
 
 .qa-link:hover {
-  color: var(--primary-hover);
+  color: var(--text);
 }
 
 /* 「先看结论」靠右收边，与左侧「下一步」标签拉开距离 */
@@ -1337,30 +1623,58 @@ onBeforeUnmount(() => {
   margin-left: auto;
 }
 
-/* 问题本体：编码 + 中文名 —— 字号给足，它此刻是全屏最该看的一行 */
-.qa-q {
+/* 提问卡：编码 / 现象名 / 按钮收进一张带边框的卡里。
+   之前是三个平级的 flex 子项（.qa-q 那一行），.qa-code 的胶囊背景紧贴着
+   .qa-name 的文字，现象名被压成几乎不可见的暗色 —— 截图放大后确认：
+   「POST提示CPU FAN Error」整行是黑的，只有字尾隐约透出。
+   卡片化 + 现象名独占一行 + 提亮，彻底解决。 */
+.qa-card {
+  margin-top: 9px;
+  padding: 13px 15px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: linear-gradient(
+    160deg,
+    rgba(34, 211, 238, 0.07) 0%,
+    rgba(19, 25, 42, 0.55) 46%,
+    rgba(19, 25, 42, 0.3) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.qa-card-top {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 8px;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 7px;
+}
+
+/* 「请确认这一项实测结果」—— 一句提示，说明这个问题的性质 */
+.qa-ask {
+  font-size: 11.5px;
+  color: var(--text-3);
+  letter-spacing: 0.2px;
 }
 
 .qa-code {
   flex: 0 0 auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--primary);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
   border-radius: 5px;
   padding: 1px 7px;
+  text-shadow: 0 0 12px var(--accent-soft);
 }
 
+/* 现象名：全宽、高对比 —— 深色底上必须读得清 */
 .qa-name {
-  font-size: 16px;
+  display: block;
+  font-size: 16.5px;
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--text);
   overflow-wrap: anywhere;
 }
@@ -1370,25 +1684,22 @@ onBeforeUnmount(() => {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 10px;
-  margin-top: 11px;
+  margin-top: 12px;
 }
 
-/* 成立 / 不成立 —— 胶囊 + 柔底彩字。
-   原来是满饱和实色块（#17a34a / #e0454a 铺满），在这个以浅蓝灰为主、
-   全靠 .card/.chip 柔色块构成的面板里显得突兀，像从别处贴过来的贴纸。
-   改成与工作台三态胶囊同一套语言：默认柔底 + 同色描边 + 彩字，
-   悬停才落成实色白字 —— 既压得住「主行动」的分量，又不抢整屏的调子。 */
+/* 成立 / 不成立 —— 柔底彩字 + 同色描边，悬停落成实色并发光。 */
 .qa-btn {
   appearance: none;
   font-family: inherit;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1;
-  padding: 9px 24px;
+  padding: 10px 26px;
   border-radius: 999px;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .qa-btn.y {
@@ -1398,8 +1709,10 @@ onBeforeUnmount(() => {
 }
 
 .qa-btn.y:hover:not(:disabled) {
-  color: #fff;
+  color: #06110c;
   background: var(--success);
+  box-shadow: 0 0 22px -2px var(--success);
+  transform: translateY(-1px);
 }
 
 .qa-btn.n {
@@ -1409,8 +1722,10 @@ onBeforeUnmount(() => {
 }
 
 .qa-btn.n:hover:not(:disabled) {
-  color: #fff;
+  color: #180509;
   background: var(--danger);
+  box-shadow: 0 0 22px -2px var(--danger);
+  transform: translateY(-1px);
 }
 
 .qa-btn:disabled {
@@ -1444,10 +1759,10 @@ onBeforeUnmount(() => {
 }
 
 .qa-pct {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--accent);
 }
 
 /* --- 进度条 --- */
@@ -1457,13 +1772,13 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 10px;
-  padding: 11px 22px;
+  padding: 11px 20px;
   font-size: 13px;
   color: var(--text-3);
 }
 
 .ft-progress {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   flex: 0 0 auto;
   /* 吃掉剩余空间 → 右侧按钮群自动贴右 */
   margin-right: auto;
@@ -1476,18 +1791,20 @@ onBeforeUnmount(() => {
   font-size: 13px;
   font-weight: 600;
   color: #fff;
-  background: var(--primary);
+  background: linear-gradient(135deg, var(--primary), #6d5bff);
   border: none;
   border-radius: 999px;
   padding: 7px 15px;
   cursor: pointer;
   flex: 0 0 auto;
   white-space: nowrap;
-  transition: background 0.15s ease;
+  box-shadow: 0 3px 14px var(--primary-glow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .ft-run:hover:not(:disabled) {
-  background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px var(--primary-glow);
 }
 
 .ft-run:disabled {
@@ -1499,19 +1816,20 @@ onBeforeUnmount(() => {
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  color: var(--primary);
-  background: var(--primary-soft);
-  border: none;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
   border-radius: 999px;
   padding: 7px 15px;
   cursor: pointer;
   flex: 0 0 auto;
   white-space: nowrap;
-  transition: filter 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .ft-go:hover {
-  filter: brightness(0.96);
+  background: var(--accent);
+  color: #041318;
 }
 
 .fade-enter-active,

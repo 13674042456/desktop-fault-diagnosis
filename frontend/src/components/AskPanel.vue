@@ -153,7 +153,9 @@ function add(codes) {
 .mask {
   position: fixed;
   inset: 0;
-  background: rgba(16, 24, 40, 0.42);
+  background: rgba(4, 7, 14, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -161,19 +163,47 @@ function add(codes) {
   z-index: 2000;
 }
 
-html.dark .mask {
-  background: rgba(0, 0, 0, 0.6);
-}
-
 .dialog {
-  width: min(720px, 100%);
+  width: min(760px, 100%);
   max-height: 86vh;
   overflow-y: auto;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-  padding: 18px 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow), 0 0 60px -20px var(--primary-glow);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  padding: 20px 22px;
+  position: relative;
+  animation: dlg-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 弹窗顶部一道渐变高光，和 .card 同一套玻璃语言 */
+.dialog::before {
+  content: '';
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(122, 190, 255, 0.5),
+    rgba(167, 139, 250, 0.4),
+    transparent
+  );
+}
+
+@keyframes dlg-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .dlg-head {
@@ -189,7 +219,8 @@ html.dark .mask {
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.3px;
   flex-wrap: wrap;
 }
 
@@ -201,17 +232,21 @@ html.dark .mask {
 
 .close {
   appearance: none;
-  border: none;
-  background: none;
-  font-size: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 8px;
+  font-size: 18px;
   line-height: 1;
   color: var(--text-3);
   cursor: pointer;
-  padding: 0 4px;
+  padding: 3px 9px;
+  flex: 0 0 auto;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .close:hover {
   color: var(--danger);
+  border-color: var(--danger);
 }
 
 .loading {
@@ -219,6 +254,7 @@ html.dark .mask {
   text-align: center;
   color: var(--text-3);
   font-size: 13px;
+  font-family: var(--font-mono);
 }
 
 .note {
@@ -235,15 +271,18 @@ html.dark .mask {
 
 .sec-title {
   font-size: 12.5px;
+  font-weight: 700;
   color: var(--text-2);
   margin-bottom: 9px;
+  letter-spacing: 0.3px;
 }
 
 .branch {
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 10px 12px;
+  padding: 11px 13px;
   background: var(--surface-2);
+  transition: border-color 0.15s ease;
 }
 
 .branch + .branch {
@@ -253,6 +292,7 @@ html.dark .mask {
 .branch.sat {
   border-color: var(--success);
   background: var(--success-soft);
+  box-shadow: 0 0 18px -8px var(--success);
 }
 
 .branch-head {
@@ -268,6 +308,7 @@ html.dark .mask {
   color: var(--text);
   margin-top: 5px;
   word-break: break-all;
+  font-family: var(--font-mono);
 }
 
 .step {
@@ -312,11 +353,12 @@ html.dark .mask {
   background: var(--surface);
   border-color: var(--border-strong);
   color: var(--text-2);
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .pill.info:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .pill.ok {
@@ -356,11 +398,13 @@ html.dark .mask {
   color: var(--text-2);
   cursor: pointer;
   max-width: 100%;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .q-chip:hover {
-  border-color: var(--primary);
+  border-color: var(--accent);
   color: var(--text);
+  transform: translateY(-1px);
 }
 
 .q-label {
@@ -372,7 +416,8 @@ html.dark .mask {
 
 .q-bears {
   font-size: 11px;
-  color: var(--primary);
+  color: var(--accent);
+  font-family: var(--font-mono);
 }
 
 .tag-new,
@@ -386,6 +431,7 @@ html.dark .mask {
 
 .ok-tag {
   font-size: 10.5px;
+  font-weight: 700;
   color: var(--success);
   background: var(--success-soft);
   border-radius: 4px;
@@ -406,9 +452,11 @@ html.dark .mask {
   font-family: inherit;
   font-size: 13px;
   border-radius: 999px;
-  padding: 7px 20px;
+  padding: 8px 20px;
   cursor: pointer;
   border: 1px solid transparent;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .btn.ghost {
@@ -423,11 +471,13 @@ html.dark .mask {
 }
 
 .btn.primary {
-  background: var(--primary);
   color: #fff;
+  background: linear-gradient(135deg, var(--primary), #6d5bff);
+  box-shadow: 0 4px 16px var(--primary-glow);
 }
 
 .btn.primary:hover {
-  background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 26px var(--primary-glow);
 }
 </style>

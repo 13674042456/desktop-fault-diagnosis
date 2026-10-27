@@ -136,7 +136,15 @@ watch(
         <span class="faint">（由你确认）</span>
       </div>
       <div v-if="observedList.length" class="obs-list">
-        <div v-for="item in observedList" :key="item.code" class="obs-row">
+        <div
+          v-for="item in observedList"
+          :key="item.code"
+          class="obs-row"
+          :class="{
+            't-true': item.value === true,
+            't-false': item.value === false,
+          }"
+        >
           <span class="chip">{{ item.code }}</span>
           <span class="obs-label">
             {{ item.label }}
@@ -204,7 +212,7 @@ watch(
 <style scoped>
 .search-box {
   position: relative;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .search-input {
@@ -215,23 +223,32 @@ watch(
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 11px 14px;
+  padding: 12px 15px;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
+.search-input::placeholder {
+  color: var(--text-3);
+}
+
+/* 聚焦时外扩一圈青色光晕 —— 搜索是这块界面唯一的主动作，要显眼 */
 .search-input:focus {
   border-color: var(--primary);
-  background: var(--surface);
+  background: var(--surface-solid);
+  box-shadow: 0 0 0 3px var(--primary-soft), 0 0 24px -6px var(--primary-glow);
 }
 
 .search-hits {
-  margin-top: 6px;
+  margin-top: 8px;
   max-height: 236px;
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-soft);
 }
 
 .hit {
@@ -245,10 +262,11 @@ watch(
   background: none;
   border: none;
   border-bottom: 1px solid var(--border);
-  padding: 9px 12px;
+  padding: 10px 13px;
   font-size: 13px;
   color: var(--text-2);
   cursor: pointer;
+  transition: background 0.13s ease, color 0.13s ease;
 }
 
 .hit-group:last-child .hit:last-child {
@@ -257,22 +275,31 @@ watch(
 
 /* 第二组（正常表现）之前来一条分隔 —— 两组不是一个性质的东西 */
 .hit-group + .hit-group {
-  border-top: 6px solid var(--surface-2);
+  border-top: 6px solid var(--surface-3);
 }
 
 .hit-group-head {
-  padding: 7px 10px 6px;
-  font-size: 11.5px;
+  padding: 7px 11px 6px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.5px;
   color: var(--success);
   background: var(--success-soft);
+}
+
+.hit:hover {
+  background: var(--primary-soft);
+  color: var(--text);
+}
+
+.hit:hover .hit-add {
+  transform: scale(1.25);
 }
 
 /* 正常表现行：左侧竖条 + 稍淡的字，
    与上方的故障现象一眼可分，但仍可点选（它也常常要标） */
 .hit.healthy {
-  padding-left: 8px;
+  padding-left: 9px;
   border-left: 3px solid var(--success);
 }
 
@@ -283,16 +310,11 @@ watch(
 .tag-healthy {
   flex: 0 0 auto;
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--success);
   background: var(--success-soft);
   border-radius: 5px;
   padding: 1px 5px;
-}
-
-.hit:hover {
-  background: var(--primary-soft);
-  color: var(--text);
 }
 
 .hit-label {
@@ -303,9 +325,11 @@ watch(
   white-space: nowrap;
 }
 
+/* 命中片段高亮：青色加粗 */
 .hit-label .hl {
-  color: var(--primary);
+  color: var(--accent);
   font-weight: 700;
+  text-shadow: 0 0 14px var(--accent-soft);
 }
 
 .tag-fuzzy {
@@ -318,14 +342,15 @@ watch(
 }
 
 .hit-add {
-  color: var(--primary);
+  color: var(--accent);
   font-weight: 700;
+  transition: transform 0.13s ease;
 }
 
 .no-hit {
   font-size: 12.5px;
   line-height: 1.7;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .no-hit code {
@@ -333,6 +358,7 @@ watch(
   border-radius: 5px;
   padding: 1px 5px;
   font-size: 11.5px;
+  font-family: var(--font-mono);
 }
 
 .block + .block {
@@ -342,14 +368,28 @@ watch(
 }
 
 .block-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   font-size: 12.5px;
+  font-weight: 700;
   color: var(--text-2);
-  margin-bottom: 8px;
+  margin-bottom: 9px;
+  letter-spacing: 0.3px;
+}
+
+.block-title::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--primary), var(--violet));
 }
 
 .block-title .faint {
   font-size: 11.5px;
-  margin-left: 5px;
+  font-weight: 400;
+  margin-left: 2px;
 }
 
 .obs-list {
@@ -361,19 +401,31 @@ watch(
   padding-right: 4px;
 }
 
+/* 已标注条目：左侧色条区分成立/不成立/待定 */
 .obs-row {
   display: flex;
   align-items: center;
   gap: 9px;
   background: var(--surface-2);
   border: 1px solid var(--border);
+  border-left: 3px solid var(--text-3);
   border-radius: var(--radius-sm);
   padding: 9px 11px;
   font-size: 13px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+/* 状态色条由 obs-row 的修饰类控制（true / false / 未定） */
+.obs-row.t-true {
+  border-left-color: var(--success);
+}
+.obs-row.t-false {
+  border-left-color: var(--danger);
 }
 
 .obs-row.staged {
   border-style: dashed;
+  border-left-color: var(--warning);
 }
 
 .obs-label {
@@ -385,20 +437,22 @@ watch(
   color: var(--text-2);
 }
 
+/* 三态开关：成立 / 不成立 / 清除 */
 .tri {
   display: flex;
   flex: 0 0 auto;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   overflow: hidden;
+  background: var(--surface);
 }
 
 .tri button {
   appearance: none;
   font-family: inherit;
   font-size: 11.5px;
-  padding: 3px 10px;
-  background: var(--surface);
+  padding: 4px 11px;
+  background: transparent;
   color: var(--text-3);
   border: none;
   cursor: pointer;
@@ -415,16 +469,18 @@ watch(
 
 .tri button.on:first-child {
   background: var(--success);
-  color: #fff;
+  color: #06110c;
+  font-weight: 700;
 }
 
 .tri button.on:nth-child(2) {
   background: var(--danger);
-  color: #fff;
+  color: #180509;
+  font-weight: 700;
 }
 
 .tri button.x {
-  padding: 3px 9px;
+  padding: 4px 10px;
 }
 
 .tri button.x:hover {
@@ -450,33 +506,54 @@ watch(
 .empty-guide {
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius);
-  padding: 14px 16px;
+  padding: 16px 18px;
   background: var(--surface-2);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 右上角一枚淡青色角标，暗示「这是引导不是内容」 */
+.empty-guide::after {
+  content: 'GET STARTED';
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  color: var(--text-3);
+  opacity: 0.6;
 }
 
 .eg-title {
   font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 9px;
 }
 
 .eg-steps {
   margin: 0;
   padding-left: 20px;
   font-size: 12.5px;
-  line-height: 1.9;
+  line-height: 1.95;
   color: var(--text-3);
+}
+
+.eg-steps li::marker {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 700;
 }
 
 .eg-steps b {
   color: var(--text-2);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .eg-note {
-  margin-top: 9px;
-  padding-top: 9px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1px dashed var(--border);
   font-size: 11.5px;
   line-height: 1.6;

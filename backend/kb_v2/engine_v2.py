@@ -13,6 +13,10 @@
    且 599/622 个现象只服务一条规则。这意味着**缺任意一项证据，结论永远不出现**。
    本引擎在规则未命中时，仍报出「只差 1~2 项证据」的接近结论，
    让用户知道「再确认哪一项就能定性」，而不是给一片空白。
+5. **搜索剪枝（版本 2）**：`infer()` 不再每轮全表扫描，改用
+   `prune_index` 的倒排索引 + 议程驱动；`infer_naive()` 保留版本 1 的
+   全表扫描实现，只作为等价性测试的 oracle 与基准对照。
+   两者输出逐字段一致（含 fired 顺序与 round 号），差别只在算多少。
 
 零第三方依赖。
 """
@@ -23,8 +27,10 @@ import re
 
 try:  # 包内导入（backend/kb_v2 作为包）
     from .kb_importer import CONTEXT_SYMBOLS, load
+    from .prune_index import get_index
 except ImportError:  # 直接 python engine_v2.py 运行时
     from kb_importer import CONTEXT_SYMBOLS, load
+    from prune_index import get_index
 
 
 # 部分命中：允许缺几项证据仍作为「接近结论」报出
@@ -36,21 +42,19 @@ NEAR_MISS_LIMIT = 12
 # ----------------------------------------------------------------------
 # 正向推理
 # ----------------------------------------------------------------------
-def infer(observations: dict, kb=None, max_rounds: int = 20,
-          near_miss: bool = True, near_miss_max_gap: int = NEAR_MISS_MAX_GAP,
-          near_miss_min_satisfied: int = 1,
-          near_miss_limit: int = NEAR_MISS_LIMIT) -> dict:
-    """三值正向链式推理 + 部分命中。
+def infer_naive(observations: dict, kb=None, max_rounds: int = 20,
+                near_miss: bool = True, near_miss_max_gap: int = NEAR_MISS_MAX_GAP,
+                near_miss_min_satisfied: int = 1,
+                near_miss_limit: int = NEAR_MISS_LIMIT) -> dict:
+    """【对照基线】三值正向链式推理 + 部分命中（每轮全表扫描）。
 
+    这就是版本 1 的实现，原封不动留在这里，作用有两个：
+      1. `test_prune.py` 拿它当 oracle，逐字段比对索引版的结果是否等价；
+      2. `bench_prune.py` 拿它当基线，量剪枝到底省了多少评估次数。
+
+    生产路径走下面的 `infer()`（索引 + 议程驱动）。
     observations: {symbol: True/False}，未给出的即「未观测」。
                   上下文符号（E1）自动视为成立。
-    返回:
-      fired        每条被触发规则的记录（含轮次、前提、结论、来源）
-      derived      {F: True} 派生出的结论
-      conclusions  按证据强度分组的结论列表
-      conflicts    同一案例内互斥的结论提示
-      near_misses  只差 1~2 项证据即可命中的结论（部分命中）
-      questions    汇总出的「最该补采的现象」
     """
     kb = kb or load()
 
@@ -129,11 +133,174 @@ def infer(observations: dict, kb=None, max_rounds: int = 20,
     }
 
     if near_miss:
-        nm = _near_misses(kb, state, derived, max_gap=near_miss_max_gap,
-                          min_satisfied=near_miss_min_satisfied, limit=near_miss_limit)
+        nm = _near_misses_scan(kb, state, derived, max_gap=near_miss_max_gap,
+                               min_satisfied=near_miss_min_satisfied,
+                               limit=near_miss_limit)
         result["near_misses"] = nm
         result["questions"] = _questions_from(nm, kb)
 
+    return result
+
+
+# ----------------------------------------------------------------------
+# 版本 2：索引 + 议程驱动的剪枝版推理（生产路径）
+# ----------------------------------------------------------------------
+def infer(observations: dict, kb=None, max_rounds: int = 20,
+          near_miss: bool = True, near_miss_max_gap: int = NEAR_MISS_MAX_GAP,
+          near_miss_min_satisfied: int = 1,
+          near_miss_limit: int = NEAR_MISS_LIMIT,
+          with_stats: bool = True) -> dict:
+    """三值正向链式推理 + 部分命中（版本 2：搜索剪枝）。
+
+    与 `infer_naive` 结果逐字段等价，差别只在「评估哪些规则」：
+    朴素版每轮把 283 条规则全部扫一遍；本版只评估**可能被新事实改变**的那部分。
+
+    四道剪枝闸门
+    ------------
+    1. **议程驱动**：第 1 轮全量（初始事实可能激活任意规则），之后每一轮的
+       议程 = 「本轮新派生结论 F」的消费者集合 `by_symbol[F]`。其余规则的前提
+       一个符号都没变，上一轮什么结论这一轮还是什么结论 —— 物理上不必重算。
+    2. **结论抢占**：同一结论只认第一条触发的规则（v2.0 语义）。触发前先查
+       `conclude in derived`，命中就整条跳过，连前提都不核对。
+    3. **否决熔断**：某前提「已知但相反」时立即 break，并把该规则记入 dead。
+       已观测事实不会变、结论 F 只会从「未知」变 True，所以否决不可逆，
+       之后所有轮次直接跳过这条规则。
+    4. **前提预展开**：内循环遍历索引里编译好的 tuple，不重复创建 dict 视图。
+
+    返回里多一个 `stats`（with_stats=False 可关掉），如实报出
+    评估次数 / 各类跳过次数 / 剪枝率 —— 报告和前端都可以直接展示。
+    """
+    kb = kb or load()
+    index = get_index(kb, near_miss_max_gap)
+    rules = index.rules
+
+    known = {k: bool(v) for k, v in (observations or {}).items()}
+    for c in CONTEXT_SYMBOLS:
+        known.setdefault(c, True)
+
+    derived = {}          # F -> True
+    fired = []
+    state = dict(known)
+
+    dead = set()                        # 已被已知相反值否决的规则（不可逆）
+    # 首轮只评估「可能被初始事实点亮」的规则；含 F 前提的必须全留，见索引注释
+    agenda = index.first_round_agenda(known)
+    rnd = 0
+    evaluated = 0
+    skipped_dead = 0
+    skipped_derived = 0
+    agenda_total = len(agenda)
+
+    while agenda and rnd < max_rounds:
+        rnd += 1
+        fresh = []                      # 本轮新派生的结论符号
+        for idx in agenda:
+            if idx in dead:
+                skipped_dead += 1
+                continue
+
+            rule = rules[idx]
+            c = rule["conclude"]
+            # 结论已被别的规则抢先推导 → 本条不再产生任何输出，直接跳过
+            if c in derived:
+                skipped_derived += 1
+                continue
+            evaluated += 1
+
+            miss = False
+            blocked = False
+            for sym, want in index.cond_items[idx]:
+                got = state.get(sym)
+                if got is None:
+                    miss = True
+                elif got != want:
+                    blocked = True      # 已知却相反：这条规则此后永远不可能触发
+                    break
+            if blocked:
+                dead.add(idx)
+                continue
+            if miss:
+                continue
+
+            derived[c] = True
+            state[c] = True
+            fired.append(_fired_record(rule, rnd))
+            fresh.append(c)
+
+        if not fresh:
+            break
+        # 下一轮只需要重算「前提里出现本轮新事实」的规则
+        agenda = index.consumers(fresh)
+        agenda_total += len(agenda)
+
+    groups = {"stage": [], "candidate": [], "locating": [], "exclusion": [],
+              "advice": [], "boundary": [], "other": []}
+    seen_concl = set()
+    for f in fired:
+        if f["conclusion"] in seen_concl:
+            continue
+        seen_concl.add(f["conclusion"])
+        groups[f["strength"]].append({
+            "fault_code": f["conclusion"],
+            "fault": f["conclusion_text"],
+            "rule_id": f["rule_id"],
+            "rule_type": f["rule_type"],
+            "strength": f["strength"],
+            "priority": f["priority"],
+            "category": f["category"],
+            "source": f["source"],
+            "verification_steps": f["verification_steps"],
+            "source_ids": f["source_ids"],
+            "source_urls": f["source_urls"],
+            "path": f["logic_expression"],
+            "uses_f_premise": f["uses_f_premise"],
+        })
+
+    conflicts = _detect_conflicts(groups)
+    rounds_used = len({f["round"] for f in fired}) or 0
+
+    result = {
+        "status": "ok",
+        "observations_used": {k: v for k, v in known.items() if k not in CONTEXT_SYMBOLS},
+        "rounds": rounds_used,
+        "fired_count": len(fired),
+        "derived_count": len(derived),
+        "conclusions": groups,
+        "conflicts": conflicts,
+        "reason_path": fired,
+        "near_misses": [],
+        "questions": [],
+        "note": "三值正向链式推理；¬E 需 E 确知为 False，未观测不满足。"
+                "结论分「阶段/候选/定位/排除/处置/边界」六级证据强度。",
+    }
+
+    nm_count = 0
+    nm_cands = 0
+    if near_miss:
+        cands = index.near_miss_candidates(state)      # 只算一次，stats 复用
+        nm_cands = len(cands)
+        nm = _near_misses(kb, state, derived, index=index, candidates=cands,
+                          max_gap=near_miss_max_gap,
+                          min_satisfied=near_miss_min_satisfied,
+                          limit=near_miss_limit)
+        nm_count = len(nm)
+        result["near_misses"] = nm
+        result["questions"] = _questions_from(nm, kb)
+
+    if with_stats:
+        naive_ops = index.n * (rounds_used + 1)
+        result["stats"] = {
+            "rules": index.n,
+            "rounds": rounds_used,
+            "agenda_scheduled": agenda_total,
+            "evaluated": evaluated,
+            "skipped_dead": skipped_dead,
+            "skipped_derived": skipped_derived,
+            "naive_scan_ops": naive_ops,
+            "prune_rate": round(1 - evaluated / naive_ops, 4) if naive_ops else 0.0,
+            "near_miss_candidates": nm_cands if near_miss else index.n,
+            "near_miss_hits": nm_count,
+        }
     return result
 
 
@@ -160,9 +327,71 @@ def _fired_record(rule, rnd):
     }
 
 
-def _near_misses(kb, state, derived, max_gap: int = 2,
-                 min_satisfied: int = 1, limit: int = NEAR_MISS_LIMIT) -> list:
-    """报出「只差 1~2 项证据」的结论。
+def _nm_record(rule, ok, unknown, kb):
+    """构造一条「接近结论」记录（两个 near_miss 实现共用，保证字段一致）。"""
+    c = rule["conclude"]
+    return {
+        "rule_id": rule["id"],
+        "base_id": rule["base_id"],
+        "conclusion": c,
+        "conclusion_text": rule["conclusion_text"],
+        "rule_type": rule["rule_type"],
+        "strength": rule["strength"],
+        "priority": rule["priority"],
+        "category": rule["category"],
+        "source": rule["source"],
+        "logic_expression": rule["logic_expression"],
+        "verification_steps": rule["verification_steps"],
+        "rationale": rule["rationale"],
+        "chinese": rule["chinese"],
+        "satisfied_count": ok,
+        "required_count": ok + len(unknown),
+        "gap_count": len(unknown),
+        "gap": [
+            {
+                "symbol": s,
+                "label": kb.label(s),
+                "want": w,
+                "is_new": kb.symbol_source.get(s) == "overlay",
+            }
+            for s, w in sorted(unknown, key=lambda kv: kv[0])
+        ],
+    }
+
+
+_NUM_RE = re.compile(r"\d+")
+
+
+def _sym_num(code: str) -> int:
+    """取编码里的第一个数字段，用于稳定排序（F123 → 123）。
+
+    正常知识库的编码就是 F123，等价于 int(code[1:])；
+    但基准测试要造 F12_C3 这类带后缀的假库，硬切 [1:] 会抛 ValueError。
+    """
+    m = _NUM_RE.search(code or "")
+    return int(m.group()) if m else 0
+
+
+def _nm_finalize(best, limit):
+    """同一结论取缺口最小的分支 → 按「缺口少 / 已满足多 / 优先级高」排序截断。"""
+    out = list(best.values())
+    out.sort(key=lambda x: (x["gap_count"], -x["satisfied_count"], x["priority"],
+                            _sym_num(x["conclusion"])))
+    return out[:limit]
+
+
+def _nm_keep(best, cand):
+    """同一结论只保留缺口最小的那一条分支（并列时保留先出现的）。"""
+    prev = best.get(cand["conclusion"])
+    if prev is None or (cand["gap_count"], -cand["satisfied_count"]) < \
+            (prev["gap_count"], -prev["satisfied_count"]):
+        best[cand["conclusion"]] = cand
+
+
+def _near_misses_scan(kb, state, derived, max_gap: int = 2,
+                      min_satisfied: int = 1,
+                      limit: int = NEAR_MISS_LIMIT) -> list:
+    """【对照基线】全表扫描版的部分命中（版本 1 实现，保留给等价性测试）。
 
     规则未命中时不是没有信息 —— 距离命中还差几项，本身就是可操作的信息。
     这里对每条未命中规则计算「满足 / 未知 / 被否决」，只保留：
@@ -189,45 +418,58 @@ def _near_misses(kb, state, derived, max_gap: int = 2,
         unknown = [(s, w) for s, w in unknown if s.startswith("E")]
         if not (1 <= len(unknown) <= max_gap):
             continue
+        _nm_keep(best, _nm_record(rule, ok, unknown, kb))
+    return _nm_finalize(best, limit)
 
-        c = rule["conclude"]
-        cand = {
-            "rule_id": rule["id"],
-            "base_id": rule["base_id"],
-            "conclusion": c,
-            "conclusion_text": rule["conclusion_text"],
-            "rule_type": rule["rule_type"],
-            "strength": rule["strength"],
-            "priority": rule["priority"],
-            "category": rule["category"],
-            "source": rule["source"],
-            "logic_expression": rule["logic_expression"],
-            "verification_steps": rule["verification_steps"],
-            "rationale": rule["rationale"],
-            "chinese": rule["chinese"],
-            "satisfied_count": ok,
-            "required_count": ok + len(unknown),
-            "gap_count": len(unknown),
-            "gap": [
-                {
-                    "symbol": s,
-                    "label": kb.label(s),
-                    "want": w,
-                    "is_new": kb.symbol_source.get(s) == "overlay",
-                }
-                for s, w in sorted(unknown, key=lambda kv: kv[0])
-            ],
-        }
-        prev = best.get(c)
-        if prev is None or (cand["gap_count"], -cand["satisfied_count"]) < \
-                (prev["gap_count"], -prev["satisfied_count"]):
-            best[c] = cand
 
-    out = list(best.values())
-    # 排序：缺口少的优先；其次已满足证据多的；再按优先级数字小的
-    out.sort(key=lambda x: (x["gap_count"], -x["satisfied_count"], x["priority"],
-                            int(x["conclusion"][1:])))
-    return out[:limit]
+def _near_misses(kb, state, derived, index=None, candidates=None,
+                 max_gap: int = 2, min_satisfied: int = 1,
+                 limit: int = NEAR_MISS_LIMIT) -> list:
+    """部分命中（版本 2：候选集剪枝）。
+
+    与 `_near_misses_scan` 逐字段等价，但只遍历候选集而不是全库：
+
+      候选 = 「至少一项非上下文前提已满足」∪「现象前提 ≤ max_gap 的短规则」
+
+    为什么只需这两个集合（完整证明见 prune_index.near_miss_candidates）：
+      · 不在候选里的规则，除上下文外**一项前提都没满足**，也**不是短规则**
+        （现象前提 > max_gap 条）；
+      · 它若不含上下文前提 → satisfied_count = 0，被 min_satisfied 剪掉；
+      · 它若含上下文前提 → satisfied_count = 1，但现象前提全未知且条数 > max_gap，
+        缺口过滤后必然超出上限，同样被剪掉。
+    所以剪掉的部分在原实现里本来就产不出任何记录 —— 结果集完全一致。
+    """
+    if index is None:
+        return _near_misses_scan(kb, state, derived, max_gap, min_satisfied, limit)
+
+    best = {}
+    if candidates is None:
+        candidates = index.near_miss_candidates(state)
+    for i in candidates:
+        rule = index.rules[i]
+        if rule["conclude"] in derived:
+            continue
+
+        ok = 0
+        blocked = False
+        unknown = []
+        for sym, want in index.cond_items[i]:
+            got = state.get(sym)
+            if got is None:
+                unknown.append((sym, want))
+            elif got == want:
+                ok += 1
+            else:
+                blocked = True
+                break
+        if blocked or ok < min_satisfied:
+            continue
+
+        unknown = [(s, w) for s, w in unknown if s.startswith("E")]
+        if not (1 <= len(unknown) <= max_gap):
+            continue
+        _nm_keep(best, _nm_record(rule, ok, unknown, kb))
+    return _nm_finalize(best, limit)
 
 
 def _evaluate(rule, state):
