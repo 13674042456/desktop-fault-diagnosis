@@ -18,6 +18,7 @@ env/
 # 环境变量与本地配置（密钥绝不入库）
 .env
 .env.*
+!.env.example
 *.local
 
 # 编辑器 / 系统

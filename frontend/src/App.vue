@@ -24,6 +24,7 @@ import { ElMessage } from 'element-plus'
 
 import AskPanel from './components/AskPanel.vue'
 import EvidenceFusion from './components/EvidenceFusion.vue'
+import SearchLab from './components/SearchLab.vue'
 import MonitorPanel from './components/MonitorPanel.vue'
 import SymbolBrowser from './components/SymbolBrowser.vue'
 import SymptomWorkbench from './components/SymptomWorkbench.vue'
@@ -83,9 +84,10 @@ const VIEW = {
   kb: { id: 'kb', label: '知识库', icon: '▤', desc: '规则 · 现象 · 结论' },
   engine: { id: 'engine', label: '引擎', icon: '⚙', desc: '推理机制与剪枝实测' },
   fusion: { id: 'fusion', label: '融合', icon: '◇', desc: 'D-S 证据融合与冲突修正' },
+  search: { id: 'search', label: '搜索', icon: '⌘', desc: '知识图谱多跳问答与搜索对比' },
 }
 
-const views = [VIEW.diagnose, VIEW.kb, VIEW.engine, VIEW.fusion]
+const views = [VIEW.diagnose, VIEW.kb, VIEW.engine, VIEW.fusion, VIEW.search]
 
 /**
  * 视图状态同步到 URL hash —— 这样「知识库」「引擎」可以直接发链接给别人，
@@ -293,19 +295,21 @@ const bench = computed(() => {
 </script>
 
 <template>
-  <div class="cockpit">
+  <div class="cockpit" :class="{ 'search-active': view === 'search' }">
     <!-- ═══════════ HUD 顶栏 ═══════════ -->
     <header class="hud">
       <div class="hud-brand">
         <div class="hud-mark">◈</div>
         <div class="hud-brand-text">
-          <h1>台式机故障诊断专家系统</h1>
-          <p>PRODUCTION RULE ENGINE · BAYESIAN NETWORK · {{ engineLabel }}</p>
+          <h1>{{ view === 'search' ? '知识推理实验室' : '台式机故障诊断专家系统' }}</h1>
+          <p v-if="view === 'search'">KNOWLEDGE GRAPH · SEARCH LAB</p>
+          <p v-else>PRODUCTION RULE ENGINE · BAYESIAN NETWORK · {{ engineLabel }}</p>
         </div>
       </div>
 
       <!-- 滚动指标带：像仪表盘一样循环播报 -->
-      <div class="hud-ticker">
+      <div v-if="view === 'search'" class="search-hud-context"><span>硬件故障领域</span><i /> MULTI-HOP QUESTION ANSWERING</div>
+      <div v-else class="hud-ticker">
         <div class="ticker-track">
           <div v-for="n in 2" :key="n" class="ticker-set">
             <div v-for="x in hudMetrics" :key="n + x.k" class="ticker-cell">
@@ -333,10 +337,10 @@ const bench = computed(() => {
     </header>
 
     <!-- ═══════════ 主体三栏 ═══════════ -->
-    <div class="deck">
+    <div class="deck" :class="{ 'search-deck': view === 'search' }">
       <!-- 左侧竖导航 -->
       <nav class="rail">
-        <div class="rail-brand">DIAG</div>
+        <div class="rail-brand">{{ view === 'search' ? 'LAB' : 'DIAG' }}</div>
         <button
           v-for="v in views"
           :key="v.id"
@@ -353,9 +357,9 @@ const bench = computed(() => {
         <div class="rail-grow" />
 
         <!-- 快速状态：证据条 -->
-        <div class="rail-meter" :title="`已标注 ${observedList.length} 项`">
-          <span class="rail-meter-n">{{ observedList.length }}</span>
-          <span class="rail-meter-k">标注</span>
+        <div class="rail-meter" :title="view === 'search' ? '支持 2 到 4 跳推理' : `已标注 ${observedList.length} 项`">
+          <span class="rail-meter-n">{{ view === 'search' ? '2–4' : observedList.length }}</span>
+          <span class="rail-meter-k">{{ view === 'search' ? 'HOPS' : '标注' }}</span>
         </div>
       </nav>
 
@@ -561,10 +565,11 @@ const bench = computed(() => {
           <div class="pane-head"><div class="pane-head-l"><span class="pane-kicker">EVIDENCE FUSION</span><h2 class="pane-title">D-S 证据融合</h2></div></div>
           <EvidenceFusion />
         </section>
+        <section v-if="view === 'search'" class="stage-pane"><SearchLab /></section>
       </main>
 
       <!-- 右侧监控栏 -->
-      <MonitorPanel />
+      <MonitorPanel v-if="view !== 'search'" />
     </div>
 
     <AskPanel v-if="askResult" @close="closeAsk" />
@@ -575,6 +580,26 @@ const bench = computed(() => {
 </template>
 
 <style scoped>
+.deck.search-deck { grid-template-columns: 74px minmax(0, 1fr); }
+.search-hud-context { display: flex; align-items: center; gap: 12px; flex: 1; color: var(--text-2); font: 9px var(--font-mono); letter-spacing: 1px; }
+.search-hud-context > span { color: var(--text-2); font: 11px var(--font-sans); letter-spacing: 0; }
+.search-hud-context > i { width: 3px; height: 3px; background: var(--accent); }
+.search-active .hud-brand { min-width: 272px; }
+.search-active .hud-mark { background: var(--primary-soft); color: var(--accent); box-shadow: none; border: 1px solid var(--border-strong); }
+.search-active .hud-mark::after { display: none; }
+.search-active .rail { border-radius: 12px; box-shadow: none; background: var(--surface); }
+.search-active .rail-item.on { color: var(--accent); background: var(--accent-soft); border-color: var(--border-strong); box-shadow: none; }
+@media (max-width: 1000px) { .search-hud-context { font-size: 0; } .search-hud-context > i { display: none; } }
+@media (max-width: 700px) {
+  .search-active .hud { padding: 0 8px; gap: 8px; }
+  .search-active .hud-ticker, .search-active .hud-brand-text p, .search-active .hud-conn, .search-hud-context { display: none; }
+  .search-active .hud-brand { min-width: 0; flex: 1; gap: 8px; }
+  .search-active .hud-brand-text h1 { font-size: 14px; }
+  .search-active .deck.search-deck { grid-template-columns: 52px minmax(0, 1fr); gap: 8px; padding: 8px; }
+  .search-active .rail { padding: 12px 4px; }
+  .search-active .rail-item { width: 40px; }
+  .search-active .rail-meter { min-width: 0; width: 40px; }
+}
 /* ═══════════ 驾驶舱骨架 ═══════════ */
 .cockpit {
   height: 100vh;

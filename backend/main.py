@@ -39,12 +39,14 @@ from kb_v2 import rule_index as kb_rule_index
 from kb_v2 import search as kb_search
 from kb_v2 import triage as kb_triage
 from kb_v2.ds_engine import SENSORS, infer_memory
+from kg_search.api import router as search_lab_router
 
 KB = kb_load()
 KB_VERSION = KB.meta.get("version") or "2.0"
 OVERLAY_VERSION = KB.meta.get("overlay_version")
 
 app = FastAPI(title="台式机故障诊断专家系统 API", version=KB_VERSION)
+app.include_router(search_lab_router)
 
 # 前端可能落在 5173（默认）或 5180（5173 被其它项目占用时的备用端口）
 app.add_middleware(

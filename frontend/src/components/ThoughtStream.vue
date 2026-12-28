@@ -769,8 +769,9 @@ onBeforeUnmount(() => {
   background: linear-gradient(180deg, rgba(11, 16, 30, 0.97), rgba(7, 10, 18, 0.98));
   border-left: 1px solid var(--border-strong);
   box-shadow: -20px 0 70px rgba(0, 0, 0, 0.6), -1px 0 0 0 var(--primary-glow) inset;
+  visibility: hidden;
   transform: translateX(101%);
-  transition: transform 0.38s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: transform 0.38s cubic-bezier(0.22, 0.61, 0.36, 1), visibility 0s 0.38s;
   z-index: 1900;
   will-change: transform;
 }
@@ -796,7 +797,9 @@ onBeforeUnmount(() => {
 }
 
 .stream.open {
+  visibility: visible;
   transform: none;
+  transition-delay: 0s;
 }
 
 /* ---------- 头部 ---------- */
