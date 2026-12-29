@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from kg_search.calibration import (LogisticCalibrator, brier, calibration_vector, ece,
+from kg_search.calibration import (LogisticCalibrator, brier, calibration_dict, calibration_vector, ece,
                                    leave_one_question_out, make_row)
 from kg_search.guard import verify_evaluation, verify_prefix
 from kg_search.heuristic import heuristic
@@ -27,6 +27,8 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(set(check.reasons), {'relation_mismatch', 'category_mismatch'})
         looped = transition(transition(initial(question), graph.edges['a']), graph.edges['noise'])
         self.assertIn('relation_mismatch', verify_prefix(graph, question, looped).reasons)
+        disconnected = transition(initial(question), graph.edges['b'])
+        self.assertIn('disconnected_path', verify_prefix(graph, question, disconnected).reasons)
         self.assertTrue(verify_evaluation({'legal': True, 'score': 0.9, 'explanations': []},
                                           graph, question, valid, enforce=True)[0]['legal'])
 
@@ -139,6 +141,7 @@ class CalibrationTests(unittest.TestCase):
         rows = [make_row(0.1, False, 1), make_row(0.2, False, 2), make_row(0.8, True, 0), make_row(0.9, True, 0)]
         labels = [0, 0, 1, 1]
         self.assertEqual(rows[2], [0.8, 1.0, 0.0])
+        self.assertEqual(calibration_dict(True, True, 0)['llm_score'], 0.0)
         self.assertEqual(calibration_vector(('llm_score', 'program_legal'), 0.8, True, 0), [0.8, 1.0])
         self.assertAlmostEqual(brier([0.2, 0.9], [0, 1]), (0.04 + 0.01) / 2)
         self.assertLess(ece([0.1, 0.2, 0.8, 0.9], labels), 0.2)

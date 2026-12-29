@@ -40,7 +40,10 @@ def verify_prefix(graph, question, state):
     if len(edges) > question.hops:
         reasons.add('hop_overflow')
     visited = {question.start}
+    current = question.start
     for index, edge in enumerate(edges):
+        if edge.head != current:
+            reasons.add('disconnected_path')
         if index >= question.hops or edge.relation != question.relations[index]:
             reasons.add('relation_mismatch')
         if edge.category != category_at(question, index):
@@ -50,6 +53,7 @@ def verify_prefix(graph, question, state):
         if edge.tail in visited:
             reasons.add('cycle')
         visited.add(edge.tail)
+        current = edge.tail
     return PrefixCheck(not reasons, tuple(sorted(reasons)), len(reasons))
 
 

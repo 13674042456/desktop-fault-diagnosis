@@ -26,12 +26,54 @@ def select_live_cases(live_runs, cases_by_id):
     return selected
 
 
-def _expected_conditions():
+def _expected_paired():
     import json
     path = IMPROVED_OUTPUT / 'paired_replay.json'
     if not path.exists():
         return None
-    return {row['key']: row for row in json.loads(path.read_text(encoding='utf-8')).get('conditions', [])}
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def _summary_matches(expected, actual):
+    for key in ('questions', 'accuracy', 'mean_expanded',
+                'total_llm_calls', 'total_guard_overrides'):
+        if key not in expected:
+            return False
+        left, right = expected[key], actual.get(key)
+        if isinstance(right, float):
+            if not isinstance(left, (int, float)) or abs(float(left) - right) > 1e-4:
+                return False
+        elif left != right:
+            return False
+    return True
+
+
+def _rows_match(expected_rows, actual_rows, fields):
+    if not expected_rows or len(expected_rows) != len(actual_rows):
+        return False
+    indexed = {row.get('question_id'): row for row in expected_rows}
+    if len(indexed) != len(actual_rows):
+        return False
+    for row in actual_rows:
+        expected = indexed.get(row['question_id'])
+        if expected is None or any(expected.get(field) != row.get(field) for field in fields):
+            return False
+    return True
+
+
+def _matches_artifacts(data, baseline_rows, guard_rows, baseline, guard):
+    conditions = {row.get('key'): row for row in data.get('conditions', [])}
+    b1 = conditions.get('B1_A*_manual_LLM')
+    m1 = conditions.get('M1_A*_manual_LLM_guard')
+    if not (b1 and m1 and _summary_matches(b1, baseline) and _summary_matches(m1, guard)):
+        return False
+    per_question = data.get('per_question') or {}
+    fields = ('correct', 'expanded', 'llm_calls')
+    return bool(
+        _rows_match(per_question.get('B1_A*_manual_LLM'), baseline_rows, fields)
+        and _rows_match(per_question.get('M1_A*_manual_LLM_guard'), guard_rows,
+                        fields + ('guard_overrides',))
+    )
 
 
 def _run_condition(graph, case, audit, *, guard, budget, seed, max_calls):
@@ -90,18 +132,8 @@ def run_replay_demo(graph, cases_by_id, audit, live_runs, *, budget=80, seed=42,
             }
     baseline = _summarize(baseline_rows)
     guard = _summarize(guard_rows)
-    expected = _expected_conditions()
-    matches = None
-    if expected:
-        b1, m1 = expected.get('B1_A*_manual_LLM'), expected.get('M1_A*_manual_LLM_guard')
-        matches = bool(
-            b1 and m1
-            and abs(b1['mean_expanded'] - baseline['mean_expanded']) < 1e-4
-            and abs(m1['mean_expanded'] - guard['mean_expanded']) < 1e-4
-            and b1['total_llm_calls'] == baseline['total_llm_calls']
-            and m1['total_llm_calls'] == guard['total_llm_calls']
-            and m1['total_guard_overrides'] == guard['total_guard_overrides']
-        )
+    paired = _expected_paired()
+    matches = _matches_artifacts(paired, baseline_rows, guard_rows, baseline, guard) if paired else None
     return {
         'mode': 'offline_replay',
         'notice': ('回放 docs/experiments-search/llm_live_audit.json 中 72 条已记录的真实 DeepSeek '

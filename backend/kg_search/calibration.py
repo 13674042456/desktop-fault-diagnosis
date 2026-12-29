@@ -28,7 +28,8 @@ def make_row(llm_score, program_legal, error_count, *, max_errors=DEFAULT_MAX_ER
 
 
 def calibration_dict(llm_score, program_legal, error_count, *, max_errors=DEFAULT_MAX_ERRORS):
-    score = float(llm_score) if isinstance(llm_score, (int, float)) and math.isfinite(llm_score) else 0.0
+    score = (float(llm_score) if isinstance(llm_score, (int, float))
+             and not isinstance(llm_score, bool) and math.isfinite(llm_score) else 0.0)
     score = max(0.0, min(1.0, score))
     return {
         'llm_score': score,

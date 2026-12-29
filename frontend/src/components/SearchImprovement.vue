@@ -77,7 +77,7 @@ async function runReplayDemo() {
         <span><small>B1 基线 → M1 约束校验</small><b>{{ fixed(demoData.baseline?.mean_expanded) }} → {{ fixed(demoData.guard?.mean_expanded) }}</b></span>
         <span><small>程序校验覆盖</small><b>{{ demoData.guard?.total_guard_overrides || 0 }} / {{ demoData.baseline?.total_llm_calls || 0 }}</b></span>
         <span><small>新增 API 调用</small><b>0 次</b></span>
-        <span><small>与冻结实验 JSON</small><b :class="demoData.artifact_matches ? 'ok' : 'bad'">{{ demoData.artifact_matches ? '逐项一致' : '存在差异' }}</b></span>
+        <span><small>与冻结实验 JSON</small><b :class="demoData.artifact_matches === true ? 'ok' : demoData.artifact_matches === false ? 'bad' : ''">{{ demoData.artifact_matches === true ? '逐项一致' : demoData.artifact_matches === false ? '存在差异' : '未核对' }}</b></span>
         <span><small>本次计算耗时</small><b>{{ fixed(demoData.elapsed_ms) }} ms</b></span>
       </div>
       <p v-if="demoData.sample_override" class="replay-demo-sample">
