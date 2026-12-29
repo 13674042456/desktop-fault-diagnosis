@@ -3,6 +3,11 @@
 基于**产生式规则**与**概率推理**的台式机整机故障诊断系统。前端 Vue 3 + Vite，后端 FastAPI，
 知识库含 **283 条规则 / 630 个现象**，采用三值逻辑（true / false / unknown）与 Noisy-OR 贝叶斯网络。
 
+## 仓库来源说明
+
+本项目为课程**小组共同开发**，原始小组仓库为 Gitee：[gitee.com/chen-ganwei/desktop-fault-diagnosis](https://gitee.com/chen-ganwei/desktop-fault-diagnosis)。
+本仓库为个人课程提交所建的 GitHub 镜像，保留了小组的完整提交历史与原始作者信息；论文等个人提交材料以本人撰写为准。
+
 ## 版本进度
 
 新增第三次课堂任务的 **知识图谱多跳搜索实验模块**：在原网页左栏点击“搜索”，支持 BFS / A* / MCTS、GA 启发参数优化、路径价值分类器、专家规则、同题对比、搜索树和原始实验导出。DeepSeek V4.1 Flash 已完成 18 题、72 次有效评分的真实配对实验，结果可在“对比实验”页查看。操作步骤见 [使用说明](使用说明-多跳搜索.md)，实现与复现说明见 [`backend/kg_search/README.md`](backend/kg_search/README.md)。PPT 与实验报告暂未制作。
