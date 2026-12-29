@@ -16,6 +16,7 @@ from .model import Question
 from .search import search
 
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[2] / 'docs' / 'experiments-search'
+IMPROVED_OUTPUT = Path(__file__).resolve().parents[2] / 'docs' / 'experiments-improved'
 VARIANTS = {
     'BFS': {'algorithm': 'bfs'},
     'A*_zero': {'algorithm': 'astar', 'weights': [0] * 5},
@@ -26,7 +27,17 @@ VARIANTS = {
     'A*_GA_ML': {'algorithm': 'astar', 'ga': True, 'ml': True},
     'Hybrid': {'algorithm': 'astar', 'ga': True, 'expert': True, 'ml': True},
 }
-LIVE_VARIANTS = {'A*_manual_LLM': 'A*_manual', 'Hybrid_LLM': 'Hybrid'}
+# Personal improvement variants (kept separate from the 8 frozen baseline
+# variants so /compare and the original experiment tables stay comparable).
+IMPROVED_VARIANTS = {
+    'A*_manual_RAG': {'algorithm': 'astar', 'retrieval': True},
+}
+IMPROVED_LIVE_VARIANTS = {
+    'A*_manual_LLM_guard': 'A*_manual',
+    'A*_manual_LLM_guard_RAG': 'A*_manual_RAG',
+}
+LIVE_VARIANTS = {'A*_manual_LLM': 'A*_manual', 'Hybrid_LLM': 'Hybrid', **IMPROVED_LIVE_VARIANTS}
+ALL_OFFLINE_VARIANTS = {**VARIANTS, **IMPROVED_VARIANTS}
 
 
 def write_json(path, value):
@@ -102,9 +113,12 @@ def run_variant(graph, question, variant, *, model=None, ga=None, budget=80, see
     if variant in LIVE_VARIANTS:
         if guide is None:
             raise ValueError('Live LLM guide is required')
-        options = dict(VARIANTS[LIVE_VARIANTS[variant]])
+        options = dict(ALL_OFFLINE_VARIANTS[LIVE_VARIANTS[variant]])
     else:
-        options = dict(VARIANTS[variant])
+        options = dict(ALL_OFFLINE_VARIANTS[variant])
+    if options.pop('retrieval', False):
+        from .retrieval import get_retriever
+        options['evaluator'] = get_retriever()
     if options.pop('ga', False):
         if ga is None:
             raise ValueError('GA model is required')

@@ -1,0 +1,26 @@
+{
+  "type": "logistic_platt",
+  "weights": [
+    -0.027174266851652522,
+    7.108743481147658
+  ],
+  "bias": -4.545046593366268,
+  "feature_names": [
+    "llm_score",
+    "program_legal"
+  ],
+  "metadata": {
+    "samples": 72,
+    "positives": 8,
+    "l2": 0.001,
+    "epochs": 2000,
+    "learning_rate": 0.3,
+    "method": "small-sample logistic (Platt) calibration, full-batch gradient descent",
+    "source_audit_sha256": "5636be4c108e1bab4a0d9310333dabe217350defc6176ea8896bd24a22d4080d",
+    "questions": 18,
+    "protocol": "fit on all 72 accepted recorded evaluations; validated leave-one-question-out",
+    "label_definition": "Positive = prefix of an oracle proof path enumerated by dataset.oracle_paths; negative otherwise. This is stricter than local relation/category legality.",
+    "brier_out_of_fold": 0.00096485926949585,
+    "ece_out_of_fold": 0.019068890696406555
+  }
+}

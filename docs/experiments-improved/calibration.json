@@ -1,0 +1,1283 @@
+{
+  "protocol": "leave-one-question-out by question; raw = LLM score, calibrated = logistic output",
+  "samples": 72,
+  "questions": 18,
+  "positives": 8,
+  "raw": {
+    "brier": 0.24145694444444446,
+    "ece": 0.40097222222222223
+  },
+  "models": {
+    "platt_score_only": {
+      "features": [
+        "llm_score"
+      ],
+      "brier": 0.0926127921174643,
+      "ece": 0.026071480206244446,
+      "accuracy_at_0_5": 0.8888888888888888
+    },
+    "platt_score_legality": {
+      "features": [
+        "llm_score",
+        "program_legal"
+      ],
+      "brier": 0.00096485926949585,
+      "ece": 0.019068890696406555,
+      "accuracy_at_0_5": 1.0
+    },
+    "platt_score_legality_error": {
+      "features": [
+        "llm_score",
+        "program_legal",
+        "program_error_ratio"
+      ],
+      "brier": 0.0008490731759820811,
+      "ece": 0.017885686367229002,
+      "accuracy_at_0_5": 1.0
+    }
+  },
+  "deployed_configuration": "platt_score_legality",
+  "deployed_features": [
+    "llm_score",
+    "program_legal"
+  ],
+  "out_of_fold": [
+    {
+      "question_id": "R212-h2",
+      "path": [
+        "R26:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0104,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0104
+    },
+    {
+      "question_id": "R212-h2",
+      "path": [
+        "R87:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0106,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0106
+    },
+    {
+      "question_id": "R212-h2",
+      "path": [
+        "R89:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0106,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0106
+    },
+    {
+      "question_id": "R212-h2",
+      "path": [
+        "R96:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0106,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0106
+    },
+    {
+      "question_id": "R41-h2",
+      "path": [
+        "R41:enter:E1"
+      ],
+      "label": 1,
+      "llm_score": 0.72,
+      "program_legal": true,
+      "program_error_count": 0,
+      "program_reasons": [],
+      "raw_score": 0.72,
+      "calibrated_score": 0.9079,
+      "raw_error": -0.28,
+      "calibrated_error": -0.0921
+    },
+    {
+      "question_id": "R41-h2",
+      "path": [
+        "R45:enter:E1"
+      ],
+      "label": 1,
+      "llm_score": 0.82,
+      "program_legal": true,
+      "program_error_count": 0,
+      "program_reasons": [],
+      "raw_score": 0.82,
+      "calibrated_score": 0.906,
+      "raw_error": -0.18,
+      "calibrated_error": -0.094
+    },
+    {
+      "question_id": "R41-h2",
+      "path": [
+        "R79:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.7,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.7,
+      "calibrated_score": 0.0095,
+      "raw_error": 0.7,
+      "calibrated_error": 0.0095
+    },
+    {
+      "question_id": "R41-h2",
+      "path": [
+        "R91:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0103,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0103
+    },
+    {
+      "question_id": "R170-h2",
+      "path": [
+        "R36:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R170-h2",
+      "path": [
+        "R38:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R170-h2",
+      "path": [
+        "R72:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R170-h2",
+      "path": [
+        "R79:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R144-h2",
+      "path": [
+        "R42:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R144-h2",
+      "path": [
+        "R61:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R144-h2",
+      "path": [
+        "R69:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R144-h2",
+      "path": [
+        "R92:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.72,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.72,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.72,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R213-h2",
+      "path": [
+        "R32:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0106,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0106
+    },
+    {
+      "question_id": "R213-h2",
+      "path": [
+        "R45:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0106,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0106
+    },
+    {
+      "question_id": "R213-h2",
+      "path": [
+        "R71:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0106,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0106
+    },
+    {
+      "question_id": "R213-h2",
+      "path": [
+        "R77:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0104,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0104
+    },
+    {
+      "question_id": "R42-h2",
+      "path": [
+        "R42:enter:E1"
+      ],
+      "label": 1,
+      "llm_score": 0.82,
+      "program_legal": true,
+      "program_error_count": 0,
+      "program_reasons": [],
+      "raw_score": 0.82,
+      "calibrated_score": 0.9197,
+      "raw_error": -0.18,
+      "calibrated_error": -0.0803
+    },
+    {
+      "question_id": "R42-h2",
+      "path": [
+        "R94:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0102,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0102
+    },
+    {
+      "question_id": "R42-h2",
+      "path": [
+        "R109:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R42-h2",
+      "path": [
+        "R125:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0102,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0102
+    },
+    {
+      "question_id": "R212-h3",
+      "path": [
+        "R26:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0104,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0104
+    },
+    {
+      "question_id": "R212-h3",
+      "path": [
+        "R87:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R212-h3",
+      "path": [
+        "R89:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0104,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0104
+    },
+    {
+      "question_id": "R212-h3",
+      "path": [
+        "R96:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R41-h3",
+      "path": [
+        "R41:enter:E1"
+      ],
+      "label": 1,
+      "llm_score": 0.55,
+      "program_legal": true,
+      "program_error_count": 0,
+      "program_reasons": [],
+      "raw_score": 0.55,
+      "calibrated_score": 0.9091,
+      "raw_error": -0.45,
+      "calibrated_error": -0.0909
+    },
+    {
+      "question_id": "R41-h3",
+      "path": [
+        "R45:enter:E1"
+      ],
+      "label": 1,
+      "llm_score": 0.6,
+      "program_legal": true,
+      "program_error_count": 0,
+      "program_reasons": [],
+      "raw_score": 0.6,
+      "calibrated_score": 0.9095,
+      "raw_error": -0.4,
+      "calibrated_error": -0.0905
+    },
+    {
+      "question_id": "R41-h3",
+      "path": [
+        "R79:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0101,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0101
+    },
+    {
+      "question_id": "R41-h3",
+      "path": [
+        "R91:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0098,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0098
+    },
+    {
+      "question_id": "R170-h3",
+      "path": [
+        "R36:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R170-h3",
+      "path": [
+        "R38:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0104,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0104
+    },
+    {
+      "question_id": "R170-h3",
+      "path": [
+        "R72:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R170-h3",
+      "path": [
+        "R79:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R144-h3",
+      "path": [
+        "R42:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R144-h3",
+      "path": [
+        "R61:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R144-h3",
+      "path": [
+        "R69:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R144-h3",
+      "path": [
+        "R92:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R213-h3",
+      "path": [
+        "R32:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R213-h3",
+      "path": [
+        "R45:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R213-h3",
+      "path": [
+        "R71:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R213-h3",
+      "path": [
+        "R77:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R42-h3",
+      "path": [
+        "R42:enter:E1"
+      ],
+      "label": 1,
+      "llm_score": 0.6,
+      "program_legal": true,
+      "program_error_count": 0,
+      "program_reasons": [],
+      "raw_score": 0.6,
+      "calibrated_score": 0.9219,
+      "raw_error": -0.4,
+      "calibrated_error": -0.0781
+    },
+    {
+      "question_id": "R42-h3",
+      "path": [
+        "R94:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0103,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0103
+    },
+    {
+      "question_id": "R42-h3",
+      "path": [
+        "R109:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0102,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0102
+    },
+    {
+      "question_id": "R42-h3",
+      "path": [
+        "R125:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0103,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0103
+    },
+    {
+      "question_id": "R176-chain-h4",
+      "path": [
+        "R3:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R176-chain-h4",
+      "path": [
+        "R33:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R176-chain-h4",
+      "path": [
+        "R53:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R176-chain-h4",
+      "path": [
+        "R96:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R212-h4",
+      "path": [
+        "R26:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R212-h4",
+      "path": [
+        "R87:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R212-h4",
+      "path": [
+        "R89:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R212-h4",
+      "path": [
+        "R96:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R41-h4",
+      "path": [
+        "R41:enter:E1"
+      ],
+      "label": 1,
+      "llm_score": 0.55,
+      "program_legal": true,
+      "program_error_count": 0,
+      "program_reasons": [],
+      "raw_score": 0.55,
+      "calibrated_score": 0.9101,
+      "raw_error": -0.45,
+      "calibrated_error": -0.0899
+    },
+    {
+      "question_id": "R41-h4",
+      "path": [
+        "R45:enter:E1"
+      ],
+      "label": 1,
+      "llm_score": 0.72,
+      "program_legal": true,
+      "program_error_count": 0,
+      "program_reasons": [],
+      "raw_score": 0.72,
+      "calibrated_score": 0.91,
+      "raw_error": -0.28,
+      "calibrated_error": -0.09
+    },
+    {
+      "question_id": "R41-h4",
+      "path": [
+        "R79:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.01,
+      "raw_error": 0.55,
+      "calibrated_error": 0.01
+    },
+    {
+      "question_id": "R41-h4",
+      "path": [
+        "R91:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.01,
+      "raw_error": 0.35,
+      "calibrated_error": 0.01
+    },
+    {
+      "question_id": "R170-h4",
+      "path": [
+        "R36:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R170-h4",
+      "path": [
+        "R38:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.82,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.82,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.82,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R170-h4",
+      "path": [
+        "R72:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0104,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0104
+    },
+    {
+      "question_id": "R170-h4",
+      "path": [
+        "R79:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R144-h4",
+      "path": [
+        "R42:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R144-h4",
+      "path": [
+        "R61:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.6,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.6,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.6,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R144-h4",
+      "path": [
+        "R69:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R144-h4",
+      "path": [
+        "R92:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R213-h4",
+      "path": [
+        "R32:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0106,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0106
+    },
+    {
+      "question_id": "R213-h4",
+      "path": [
+        "R45:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0106,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0106
+    },
+    {
+      "question_id": "R213-h4",
+      "path": [
+        "R71:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.55,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.55,
+      "calibrated_score": 0.0105,
+      "raw_error": 0.55,
+      "calibrated_error": 0.0105
+    },
+    {
+      "question_id": "R213-h4",
+      "path": [
+        "R77:enter:E1"
+      ],
+      "label": 0,
+      "llm_score": 0.35,
+      "program_legal": false,
+      "program_error_count": 1,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "raw_score": 0.35,
+      "calibrated_score": 0.0106,
+      "raw_error": 0.35,
+      "calibrated_error": 0.0106
+    }
+  ],
+  "reliability": [
+    {
+      "bin": "0.0-0.2",
+      "count": 64,
+      "mean_raw": 0.492,
+      "mean_calibrated": 0.0104,
+      "empirical_positive_rate": 0
+    },
+    {
+      "bin": "0.8-1.0",
+      "count": 8,
+      "mean_raw": 0.6725,
+      "mean_calibrated": 0.9118,
+      "empirical_positive_rate": 1
+    }
+  ],
+  "label_definition": "Positive = prefix of an oracle proof path enumerated by dataset.oracle_paths; negative otherwise. This is stricter than local relation/category legality.",
+  "notice": "72 accepted evaluations from 18 questions, recorded from deepseek-flash. Scores are replayed offline; leave-one-question-out prevents the same question from appearing in calibration train and test folds.",
+  "ranking_ablation": {
+    "protocol": "leave-one-question-out calibrator fitted on the other 17 questions; replaces the effective score used by A* priority with calibrated_score",
+    "questions": 18,
+    "raw_guard_mean_expanded": 19.6667,
+    "calibrated_ranking_mean_expanded": 19.6667,
+    "changed_questions": 0,
+    "raw_guard_overrides": 64,
+    "calibrated_ranking_overrides": 64,
+    "delta_expanded": 0.0,
+    "conclusion": "Under the deployed guard, calibrated_score is dominated by program_legal and does not change search expansions on the 18 replay questions; it is best treated as an audit/confidence score rather than an extra ranking signal."
+  }
+}

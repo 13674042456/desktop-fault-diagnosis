@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { searchLabArtifactUrl } from '../api/searchLab'
 import { percent, variantLabel, searchVariants } from './searchPresentation'
 import SearchLiveExperiments from './SearchLiveExperiments.vue'
+import SearchImprovement from './SearchImprovement.vue'
 const props = defineProps({ data: { type: Object, required: true } })
 const rows = computed(() => (props.data.summary?.results.filter(r => r.split === 'test' && r.hops === 'all') || [])
   .slice().sort((a, b) => Object.keys(searchVariants).indexOf(a.variant) - Object.keys(searchVariants).indexOf(b.variant)))
@@ -18,6 +19,7 @@ const featureWeights = computed(() => (props.data.ga?.weights || []).map((weight
   <section class="experiments">
     <header class="experiment-heading"><div><span class="lab-section-number">BENCHMARK / HELD-OUT TEST SET</span><h3>搜索算法对比<span>.</span></h3><p>相同的问题，相同的预算，观察不同搜索策略的表现。</p></div><span class="lab-mini-tag">节点预算 {{ data.summary?.budget || '—' }}</span></header>
     <dl v-if="hybrid && baseline" class="experiment-highlights"><div><dt>Hybrid 测试集命中率</dt><dd>{{ percent(hybrid.accuracy) }}<small>模板教学问答</small></dd></div><div><dt>Hybrid 较 BFS 平均扩展减少</dt><dd>{{ percent(savedExpansions) }}<small>同预算对比</small></dd></div><div><dt>留出测试问题</dt><dd>{{ hybrid.unique_questions }}<small>2–4 跳</small></dd></div></dl>
+    <SearchImprovement v-if="data.improvement" :improvement="data.improvement" />
     <SearchLiveExperiments v-if="data.live_llm" :data="data.live_llm" :constraints="data.live_llm_constraints" />
     <div class="experiment-table-panel lab-panel"><div class="experiment-table-heading"><h4>八种配置 · 指标总览</h4><span>平均扩展越少，搜索成本越低</span></div>
     <div class="table-wrap" v-if="rows.length">

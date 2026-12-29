@@ -9,6 +9,9 @@ export const searchVariants = {
   Hybrid: { label: 'Hybrid · 混合搜索', description: '专家规则、学习评估器与 GA 启发搜索协同工作。' },
   'A*_manual_LLM': { label: 'A* · 手工启发 + LLM', description: 'DeepSeek 辅助校验路径、评价节点并解释评分。' },
   Hybrid_LLM: { label: 'Hybrid · 混合搜索 + LLM', description: '在混合搜索中加入 DeepSeek 节点评估。' },
+  'A*_manual_RAG': { label: 'A* · 手工启发 + 对比检索', description: '个人改进：用训练集前缀的 kNN 检索评估替代 LLM 评分，无需密钥。' },
+  'A*_manual_LLM_guard': { label: 'A* · LLM + 约束校验', description: '个人改进：DeepSeek 评分后加入程序化前缀合法性校验，拦截不合法的 legal=true。' },
+  'A*_manual_LLM_guard_RAG': { label: 'A* · 检索 + LLM + 约束校验', description: '个人改进：对比检索提供近邻示例与价值评估，DeepSeek 评分经过程序校验。' },
 }
 export const variantLabel = value => searchVariants[value]?.label || value
 export const percent = value => value == null ? '—' : `${(value * 100).toFixed(1)}%`

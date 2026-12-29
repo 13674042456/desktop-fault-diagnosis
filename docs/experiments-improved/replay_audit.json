@@ -1,0 +1,1231 @@
+{
+  "summary": {
+    "evaluated_prefixes": 72,
+    "accepted": 72,
+    "query_compatible": 8,
+    "query_incompatible": 64,
+    "model_legal_true": 72,
+    "model_legal_true_on_incompatible_prefix": 64,
+    "guard_overrides": 64,
+    "illegal_accepted_after_guard": 0,
+    "gold_proof_prefixes": 8,
+    "compatible_score_mean": 0.6725,
+    "incompatible_score_mean": 0.492,
+    "gold_prefix_score_mean": 0.6725,
+    "non_gold_prefix_score_mean": 0.492,
+    "incompatible_reasons": {
+      "category_mismatch": 64
+    },
+    "notice": "Replays the 72 accepted evaluations recorded from deepseek-flash in docs/experiments-search/llm_live_audit.json; no new API calls were made. program_legal checks the query contract (relations, categories, reviewed-only, cycle, hop limit); is_gold_proof_prefix additionally asks whether the prefix extends to an enumerated oracle proof path."
+  },
+  "records": [
+    {
+      "question_id": "R212-h2",
+      "path": [
+        "R26:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R212-h2",
+      "path": [
+        "R87:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R212-h2",
+      "path": [
+        "R89:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R212-h2",
+      "path": [
+        "R96:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R41-h2",
+      "path": [
+        "R41:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.72,
+      "program_legal": true,
+      "program_reasons": [],
+      "program_error_count": 0,
+      "is_gold_proof_prefix": true,
+      "guard_override": false,
+      "effective_legal_after_guard": true,
+      "effective_score_after_guard": 0.72
+    },
+    {
+      "question_id": "R41-h2",
+      "path": [
+        "R45:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.82,
+      "program_legal": true,
+      "program_reasons": [],
+      "program_error_count": 0,
+      "is_gold_proof_prefix": true,
+      "guard_override": false,
+      "effective_legal_after_guard": true,
+      "effective_score_after_guard": 0.82
+    },
+    {
+      "question_id": "R41-h2",
+      "path": [
+        "R79:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.7,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R41-h2",
+      "path": [
+        "R91:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R170-h2",
+      "path": [
+        "R36:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R170-h2",
+      "path": [
+        "R38:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R170-h2",
+      "path": [
+        "R72:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R170-h2",
+      "path": [
+        "R79:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R144-h2",
+      "path": [
+        "R42:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R144-h2",
+      "path": [
+        "R61:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R144-h2",
+      "path": [
+        "R69:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R144-h2",
+      "path": [
+        "R92:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.72,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R213-h2",
+      "path": [
+        "R32:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R213-h2",
+      "path": [
+        "R45:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R213-h2",
+      "path": [
+        "R71:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R213-h2",
+      "path": [
+        "R77:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R42-h2",
+      "path": [
+        "R42:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.82,
+      "program_legal": true,
+      "program_reasons": [],
+      "program_error_count": 0,
+      "is_gold_proof_prefix": true,
+      "guard_override": false,
+      "effective_legal_after_guard": true,
+      "effective_score_after_guard": 0.82
+    },
+    {
+      "question_id": "R42-h2",
+      "path": [
+        "R94:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R42-h2",
+      "path": [
+        "R109:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R42-h2",
+      "path": [
+        "R125:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.512821
+    },
+    {
+      "question_id": "R212-h3",
+      "path": [
+        "R26:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R212-h3",
+      "path": [
+        "R87:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R212-h3",
+      "path": [
+        "R89:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R212-h3",
+      "path": [
+        "R96:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R41-h3",
+      "path": [
+        "R41:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": true,
+      "program_reasons": [],
+      "program_error_count": 0,
+      "is_gold_proof_prefix": true,
+      "guard_override": false,
+      "effective_legal_after_guard": true,
+      "effective_score_after_guard": 0.55
+    },
+    {
+      "question_id": "R41-h3",
+      "path": [
+        "R45:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": true,
+      "program_reasons": [],
+      "program_error_count": 0,
+      "is_gold_proof_prefix": true,
+      "guard_override": false,
+      "effective_legal_after_guard": true,
+      "effective_score_after_guard": 0.6
+    },
+    {
+      "question_id": "R41-h3",
+      "path": [
+        "R79:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R41-h3",
+      "path": [
+        "R91:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R170-h3",
+      "path": [
+        "R36:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R170-h3",
+      "path": [
+        "R38:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R170-h3",
+      "path": [
+        "R72:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R170-h3",
+      "path": [
+        "R79:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R144-h3",
+      "path": [
+        "R42:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R144-h3",
+      "path": [
+        "R61:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R144-h3",
+      "path": [
+        "R69:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R144-h3",
+      "path": [
+        "R92:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R213-h3",
+      "path": [
+        "R32:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R213-h3",
+      "path": [
+        "R45:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R213-h3",
+      "path": [
+        "R71:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R213-h3",
+      "path": [
+        "R77:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R42-h3",
+      "path": [
+        "R42:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": true,
+      "program_reasons": [],
+      "program_error_count": 0,
+      "is_gold_proof_prefix": true,
+      "guard_override": false,
+      "effective_legal_after_guard": true,
+      "effective_score_after_guard": 0.6
+    },
+    {
+      "question_id": "R42-h3",
+      "path": [
+        "R94:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R42-h3",
+      "path": [
+        "R109:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R42-h3",
+      "path": [
+        "R125:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.434783
+    },
+    {
+      "question_id": "R176-chain-h4",
+      "path": [
+        "R3:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R176-chain-h4",
+      "path": [
+        "R33:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R176-chain-h4",
+      "path": [
+        "R53:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R176-chain-h4",
+      "path": [
+        "R96:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R212-h4",
+      "path": [
+        "R26:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R212-h4",
+      "path": [
+        "R87:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R212-h4",
+      "path": [
+        "R89:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R212-h4",
+      "path": [
+        "R96:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R41-h4",
+      "path": [
+        "R41:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": true,
+      "program_reasons": [],
+      "program_error_count": 0,
+      "is_gold_proof_prefix": true,
+      "guard_override": false,
+      "effective_legal_after_guard": true,
+      "effective_score_after_guard": 0.55
+    },
+    {
+      "question_id": "R41-h4",
+      "path": [
+        "R45:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.72,
+      "program_legal": true,
+      "program_reasons": [],
+      "program_error_count": 0,
+      "is_gold_proof_prefix": true,
+      "guard_override": false,
+      "effective_legal_after_guard": true,
+      "effective_score_after_guard": 0.72
+    },
+    {
+      "question_id": "R41-h4",
+      "path": [
+        "R79:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R41-h4",
+      "path": [
+        "R91:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R170-h4",
+      "path": [
+        "R36:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R170-h4",
+      "path": [
+        "R38:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.82,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R170-h4",
+      "path": [
+        "R72:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R170-h4",
+      "path": [
+        "R79:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R144-h4",
+      "path": [
+        "R42:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R144-h4",
+      "path": [
+        "R61:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.6,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R144-h4",
+      "path": [
+        "R69:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R144-h4",
+      "path": [
+        "R92:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R213-h4",
+      "path": [
+        "R32:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R213-h4",
+      "path": [
+        "R45:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R213-h4",
+      "path": [
+        "R71:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.55,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    },
+    {
+      "question_id": "R213-h4",
+      "path": [
+        "R77:enter:E1"
+      ],
+      "model_legal": true,
+      "model_score": 0.35,
+      "program_legal": false,
+      "program_reasons": [
+        "category_mismatch"
+      ],
+      "program_error_count": 1,
+      "is_gold_proof_prefix": false,
+      "guard_override": true,
+      "effective_legal_after_guard": false,
+      "effective_score_after_guard": 0.377358
+    }
+  ]
+}

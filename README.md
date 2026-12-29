@@ -12,11 +12,22 @@
 
 新增第三次课堂任务的 **知识图谱多跳搜索实验模块**：在原网页左栏点击“搜索”，支持 BFS / A* / MCTS、GA 启发参数优化、路径价值分类器、专家规则、同题对比、搜索树和原始实验导出。DeepSeek V4.1 Flash 已完成 18 题、72 次有效评分的真实配对实验，结果可在“对比实验”页查看。操作步骤见 [使用说明](使用说明-多跳搜索.md)，实现与复现说明见 [`backend/kg_search/README.md`](backend/kg_search/README.md)。PPT 与实验报告暂未制作。
 
+### 个人改进模块（2026-12）
+
+在小组五次课堂报告系统的基础上，个人独立补充三项改进，均保持“答案只取自图谱核验路径”：
+
+- **程序化前缀合法性校验**（`guard.py`）：复核模型 `legal`，72 条真实评分回放中把 64 条不合法前缀的误判 `legal=true` 覆盖为 `false`；18 题配对平均扩展 22.89 → 19.67。
+- **对比式检索增强**（`retrieval.py`）：仅用训练集前缀做距离加权 kNN，既作为无需密钥的搜索评估器，也为 LLM 提示词检索正/负对照样例；136 题留出测试手工 A* 平均扩展 23.99 → 4.20。
+- **小样本分数校准**（`calibration.py`）：按题分组的留一题逻辑回归校准，Brier 0.2415 → 0.0010（特征含程序合法性，样本量小仅作可行性证据）；校准分接入 A* 排序的留一题消融为 19.67 → 19.67（0 题变化），故定位为审计 / 置信度分数。
+
+新增前端变体 `A*_manual_RAG`、`A*_manual_LLM_guard`、`A*_manual_LLM_guard_RAG`，对比实验页新增“个人改进模块”面板；点击“运行 18 题回放演示”可在无密钥环境重跑 18 题 B1/M1（`GET /api/search-lab/replay-demo`）。离线实验产物在 [`docs/experiments-improved/`](docs/experiments-improved/)，设计与复现见 [`docs/个人改进-约束校验与对比检索增强.md`](docs/个人改进-约束校验与对比检索增强.md)。
+
 | 版本 | 内容 | 状态 |
 |---|---|---|
 | v1 | 产生式规则 + 贝叶斯网络（双知识表示） | ✅ 已完成 |
 | **v2** | **产生式推理搜索剪枝优化** | ✅ 已完成 → [`docs/版本2-推理剪枝优化.md`](docs/版本2-推理剪枝优化.md) |
 | **v3** | **内存诊断 D-S 证据融合、可靠度折扣、Yager 冲突修正、混合判定与仿真实验** | **已完成** |
+| 个人改进 | 知识图谱多跳搜索：约束校验 + 对比检索 + 小样本校准 | ✅ 已完成 → [`docs/个人改进-约束校验与对比检索增强.md`](docs/个人改进-约束校验与对比检索增强.md) |
 | v4 | 知识库基础管理（规则增删改查页面） | 待做 |
 | v5 | RAG 模块：远程 PostgreSQL + pgvector、文档上传、向量检索、LLM 自动抽规则入库 | 待做 |
 
@@ -90,8 +101,10 @@ node scripts/check-fuzzy.mjs        # 模糊搜索 21 项
 后端测试：
 
 ```bash
-python -m pip install httpx  # D-S HTTP 契约测试所需；不影响正常运行
+python -m pip install httpx2  # FastAPI TestClient 所需；不影响正常运行
 cd backend
+python -m unittest discover -s kg_search/tests -v  # 多跳搜索 + 个人改进 38 项
+python -m kg_search.bench_improved                 # 重新生成 docs/experiments-improved/*（无需 API 密钥）
 python -m kb_v2.test_kb       # 知识库 + 引擎回归 56 项
 python -m kb_v2.test_bayes    # 贝叶斯概率 46 项
 python kb_v2/test_adapter.py  # 适配器 14 项

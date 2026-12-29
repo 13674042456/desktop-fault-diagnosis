@@ -11,7 +11,7 @@ const meta = ref(null), experiments = ref(null), questions = ref([]), selectedId
 const split = ref('test'), hops = ref('4'), variant = ref('Hybrid'), budget = ref(80), seed = ref(42)
 const llmCalls = ref(4), busy = ref(false), error = ref(''), runs = ref([]), page = ref('workspace')
 const current = computed(() => questions.value.find(q => q.id === selectedId.value))
-const usesLLM = computed(() => variant.value.endsWith('_LLM'))
+const usesLLM = computed(() => variant.value.includes('_LLM'))
 const stats = computed(() => [
   { value: meta.value?.entities, label: '图谱实体', unit: 'ENTITIES' },
   { value: meta.value?.triples, label: '关系三元组', unit: 'TRIPLES' },

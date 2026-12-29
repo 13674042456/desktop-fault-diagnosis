@@ -1,0 +1,815 @@
+{
+  "generated_at_utc": "2026-12-29T14:53:57.642100+00:00",
+  "title": "个人改进模块：程序化约束校验、对比式检索增强与小样本校准",
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "budget": 80,
+    "seed": 42
+  },
+  "headline": {
+    "guard_overrides": 64,
+    "illegal_accepted_after_guard": 0,
+    "paired_llm_expanded": 22.8889,
+    "paired_guard_expanded": 19.6667,
+    "paired_rag_expanded": 4.3333,
+    "test_manual_expanded": 23.9853,
+    "test_rag_expanded": 4.1985,
+    "calibration_raw_brier": 0.2415,
+    "calibration_brier": 0.001,
+    "calibration_raw_ece": 0.401,
+    "calibration_ece": 0.0191
+  },
+  "replay_audit": {
+    "evaluated_prefixes": 72,
+    "accepted": 72,
+    "query_compatible": 8,
+    "query_incompatible": 64,
+    "model_legal_true": 72,
+    "model_legal_true_on_incompatible_prefix": 64,
+    "guard_overrides": 64,
+    "illegal_accepted_after_guard": 0,
+    "gold_proof_prefixes": 8,
+    "compatible_score_mean": 0.6725,
+    "incompatible_score_mean": 0.492,
+    "gold_prefix_score_mean": 0.6725,
+    "non_gold_prefix_score_mean": 0.492,
+    "incompatible_reasons": {
+      "category_mismatch": 64
+    },
+    "notice": "Replays the 72 accepted evaluations recorded from deepseek-flash in docs/experiments-search/llm_live_audit.json; no new API calls were made. program_legal checks the query contract (relations, categories, reviewed-only, cycle, hop limit); is_gold_proof_prefix additionally asks whether the prefix extends to an enumerated oracle proof path."
+  },
+  "paired_replay": {
+    "questions": 18,
+    "budget": 80,
+    "seed": 42,
+    "max_calls_per_question": 4,
+    "question_ids": [
+      "R144-h2",
+      "R170-h2",
+      "R212-h2",
+      "R213-h2",
+      "R41-h2",
+      "R42-h2",
+      "R144-h3",
+      "R170-h3",
+      "R212-h3",
+      "R213-h3",
+      "R41-h3",
+      "R42-h3",
+      "R144-h4",
+      "R170-h4",
+      "R176-chain-h4",
+      "R212-h4",
+      "R213-h4",
+      "R41-h4"
+    ],
+    "hop_distribution": {
+      "2": 6,
+      "3": 6,
+      "4": 6
+    },
+    "validation": {
+      "compared_runs": 36,
+      "mismatches": 0,
+      "details": [],
+      "meaning": "Replay reproduces the recorded 18-question baseline runs (expanded/answer) before evaluating ablations."
+    },
+    "conditions": [
+      {
+        "key": "B0_A*_manual",
+        "code": "B0",
+        "label": "A*_manual（无模型）",
+        "description": "手工权重 A*，不使用模型评分或检索。",
+        "questions": 18,
+        "accuracy": 1.0,
+        "mean_expanded": 24.4444,
+        "mean_generated": 125.8889,
+        "mean_redundancy_ratio": 0.9597,
+        "mean_elapsed_ms": 1.7202,
+        "total_llm_calls": 0,
+        "total_guard_overrides": 0
+      },
+      {
+        "key": "B1_A*_manual_LLM",
+        "code": "B1",
+        "label": "A*_manual + DeepSeek 评分（回放）",
+        "description": "回放 72 条真实 DeepSeek 评分，无程序校验。",
+        "questions": 18,
+        "accuracy": 1.0,
+        "mean_expanded": 22.8889,
+        "mean_generated": 116.8333,
+        "mean_redundancy_ratio": 0.9556,
+        "mean_elapsed_ms": 2.4865,
+        "total_llm_calls": 72,
+        "total_guard_overrides": 0
+      },
+      {
+        "key": "M1_A*_manual_LLM_guard",
+        "code": "M1",
+        "label": "A*_manual + 约束校验",
+        "description": "同一批评分，加入程序化前缀合法性校验与覆盖。",
+        "questions": 18,
+        "accuracy": 1.0,
+        "mean_expanded": 19.6667,
+        "mean_generated": 103.8333,
+        "mean_redundancy_ratio": 0.9507,
+        "mean_elapsed_ms": 2.0574,
+        "total_llm_calls": 72,
+        "total_guard_overrides": 64
+      },
+      {
+        "key": "M2_A*_manual_RAG",
+        "code": "M2",
+        "label": "A*_manual + 对比检索（无模型）",
+        "description": "仅用训练前缀 kNN 检索价值评估替代 LLM 评分。",
+        "questions": 18,
+        "accuracy": 1.0,
+        "mean_expanded": 4.3333,
+        "mean_generated": 27.2778,
+        "mean_redundancy_ratio": 0.825,
+        "mean_elapsed_ms": 21.3331,
+        "total_llm_calls": 0,
+        "total_guard_overrides": 0
+      },
+      {
+        "key": "M3_A*_manual_RAG_guard",
+        "code": "M3",
+        "label": "A*_manual + 检索 + 约束校验",
+        "description": "检索评估 + 回放 DeepSeek 评分 + 程序校验。",
+        "questions": 18,
+        "accuracy": 1.0,
+        "mean_expanded": 4.3333,
+        "mean_generated": 27.2778,
+        "mean_redundancy_ratio": 0.825,
+        "mean_elapsed_ms": 22.8138,
+        "total_llm_calls": 72,
+        "total_guard_overrides": 64
+      },
+      {
+        "key": "B2_Hybrid",
+        "code": "B2",
+        "label": "Hybrid（GA+规则+ML）",
+        "description": "小组基线最强离线配置。",
+        "questions": 18,
+        "accuracy": 1.0,
+        "mean_expanded": 3,
+        "mean_generated": 3.6667,
+        "mean_redundancy_ratio": 0.0,
+        "mean_elapsed_ms": 0.2836,
+        "total_llm_calls": 0,
+        "total_guard_overrides": 0
+      },
+      {
+        "key": "M4_Hybrid_RAG_guard",
+        "code": "M4",
+        "label": "GA+规则+检索+约束校验",
+        "description": "GA 权重、专家剪枝、检索评估与约束校验组合。",
+        "questions": 18,
+        "accuracy": 1.0,
+        "mean_expanded": 3,
+        "mean_generated": 3.7222,
+        "mean_redundancy_ratio": 0.0,
+        "mean_elapsed_ms": 3.4321,
+        "total_llm_calls": 61,
+        "total_guard_overrides": 0
+      }
+    ],
+    "deltas": {
+      "guard_vs_llm_expanded": -3.2222,
+      "guard_vs_llm_ratio": 0.1408,
+      "rag_vs_manual_expanded": -20.1111
+    },
+    "notice": "B1/M1/M3/M4 replay stored real DeepSeek evaluations offline; they are not new live API calls. All other conditions are deterministic offline runs."
+  },
+  "full_test": {
+    "questions": 136,
+    "budget": 80,
+    "seed": 42,
+    "conditions": [
+      {
+        "variant": "A*_zero",
+        "label": "A*_zero",
+        "description": "零权重 A*，无信息基线",
+        "runs": 136,
+        "accuracy": 0.33088235294117646,
+        "mean_expanded": 58.5882,
+        "mean_generated": 356.0221,
+        "mean_steps_success": 2,
+        "mean_redundancy_ratio": 0.9828,
+        "mean_elapsed_ms": 6.0147,
+        "source": "measured in this run"
+      },
+      {
+        "variant": "A*_manual",
+        "label": "A*_manual",
+        "description": "手工权重 A*，小组基线",
+        "runs": 136,
+        "accuracy": 1.0,
+        "mean_expanded": 23.9853,
+        "mean_generated": 121.6471,
+        "mean_steps_success": 3.0074,
+        "mean_redundancy_ratio": 0.9602,
+        "mean_elapsed_ms": 1.5603,
+        "source": "measured in this run"
+      },
+      {
+        "variant": "A*_GA",
+        "label": "A*_GA",
+        "description": "遗传算法训练权重 A*",
+        "runs": 136,
+        "accuracy": 1.0,
+        "mean_expanded": 3.0074,
+        "mean_generated": 21.5441,
+        "mean_steps_success": 3.0074,
+        "mean_redundancy_ratio": 0.8307,
+        "mean_elapsed_ms": 0.3948,
+        "source": "measured in this run"
+      },
+      {
+        "variant": "A*_GA_rules",
+        "label": "A*_GA_rules",
+        "description": "GA 权重 + 专家规则剪枝",
+        "runs": 136,
+        "accuracy": 1.0,
+        "mean_expanded": 3.0074,
+        "mean_generated": 3.6618,
+        "mean_steps_success": 3.0074,
+        "mean_redundancy_ratio": 0.0,
+        "mean_elapsed_ms": 0.2256,
+        "source": "measured in this run"
+      },
+      {
+        "variant": "A*_GA_ML",
+        "label": "A*_GA_ML",
+        "description": "GA 权重 + 机器学习价值模型",
+        "runs": 136,
+        "accuracy": 1.0,
+        "mean_expanded": 3.0074,
+        "mean_generated": 21.5441,
+        "mean_steps_success": 3.0074,
+        "mean_redundancy_ratio": 0.8307,
+        "mean_elapsed_ms": 0.4528,
+        "source": "measured in this run"
+      },
+      {
+        "variant": "Hybrid",
+        "label": "Hybrid",
+        "description": "GA + 专家规则 + 机器学习价值模型",
+        "runs": 136,
+        "accuracy": 1.0,
+        "mean_expanded": 3.0074,
+        "mean_generated": 3.6618,
+        "mean_steps_success": 3.0074,
+        "mean_redundancy_ratio": 0.0,
+        "mean_elapsed_ms": 0.2429,
+        "source": "measured in this run"
+      },
+      {
+        "variant": "A*_manual_RAG",
+        "label": "A*_manual_RAG",
+        "description": "手工权重 + 对比检索评估（个人改进）",
+        "runs": 136,
+        "accuracy": 1.0,
+        "mean_expanded": 4.1985,
+        "mean_generated": 25.9485,
+        "mean_steps_success": 3.0074,
+        "mean_redundancy_ratio": 0.8219,
+        "mean_elapsed_ms": 22.2248,
+        "source": "measured in this run"
+      },
+      {
+        "variant": "A*_GA_RAG",
+        "label": "A*_GA + RAG",
+        "description": "GA 权重 + 对比检索评估（个人改进）",
+        "runs": 136,
+        "accuracy": 1.0,
+        "mean_expanded": 3.0074,
+        "mean_generated": 21.5441,
+        "mean_steps_success": 3.0074,
+        "mean_redundancy_ratio": 0.8307,
+        "mean_elapsed_ms": 17.9262,
+        "source": "measured in this run"
+      },
+      {
+        "variant": "A*_GA_rules_RAG",
+        "label": "A*_GA_rules + RAG",
+        "description": "GA 权重 + 专家规则 + 对比检索评估（个人改进）",
+        "runs": 136,
+        "accuracy": 1.0,
+        "mean_expanded": 3.0074,
+        "mean_generated": 3.6618,
+        "mean_steps_success": 3.0074,
+        "mean_redundancy_ratio": 0.0,
+        "mean_elapsed_ms": 3.8268,
+        "source": "measured in this run"
+      }
+    ],
+    "frozen_baseline": [
+      {
+        "variant": "BFS",
+        "label": "BFS",
+        "description": "小组基线冻结结果（summary.json）",
+        "runs": 136,
+        "accuracy": 0.33088235294117646,
+        "mean_expanded": 58.5882,
+        "mean_steps_success": 2,
+        "mean_redundancy_ratio": 0.9828,
+        "mean_elapsed_ms": 7.1485,
+        "source": "docs/experiments-search/summary.json (frozen)"
+      },
+      {
+        "variant": "MCTS",
+        "label": "MCTS",
+        "description": "小组基线冻结结果（summary.json）",
+        "runs": 408,
+        "accuracy": 0.7401960784313726,
+        "mean_expanded": 41.3848,
+        "mean_steps_success": 2.7582781456953644,
+        "mean_redundancy_ratio": 0.9691,
+        "mean_elapsed_ms": 6.1702,
+        "source": "docs/experiments-search/summary.json (frozen)"
+      }
+    ],
+    "notice": "All 136 test questions come from the frozen held-out test split; the retrieval index only contains train-split prefixes. MCTS/BFS rows are copied from the frozen baseline summary because their search is unchanged."
+  },
+  "full_test_by_hops": [
+    {
+      "variant": "A*_zero",
+      "hops": 2,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 15.2889,
+      "mean_generated": 98.0667,
+      "mean_steps_success": 2,
+      "mean_redundancy_ratio": 0.9672,
+      "mean_elapsed_ms": 1.3574
+    },
+    {
+      "variant": "A*_zero",
+      "hops": 3,
+      "runs": 45,
+      "accuracy": 0.0,
+      "mean_expanded": 80,
+      "mean_generated": 483.1556,
+      "mean_steps_success": null,
+      "mean_redundancy_ratio": 0.9905,
+      "mean_elapsed_ms": 8.5119
+    },
+    {
+      "variant": "A*_zero",
+      "hops": 4,
+      "runs": 46,
+      "accuracy": 0.0,
+      "mean_expanded": 80,
+      "mean_generated": 484,
+      "mean_steps_success": null,
+      "mean_redundancy_ratio": 0.9906,
+      "mean_elapsed_ms": 8.1278
+    },
+    {
+      "variant": "A*_manual",
+      "hops": 2,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 15.2889,
+      "mean_generated": 98.0667,
+      "mean_steps_success": 2,
+      "mean_redundancy_ratio": 0.9672,
+      "mean_elapsed_ms": 1.2494
+    },
+    {
+      "variant": "A*_manual",
+      "hops": 3,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 16.8889,
+      "mean_generated": 99.7778,
+      "mean_steps_success": 3,
+      "mean_redundancy_ratio": 0.9519,
+      "mean_elapsed_ms": 1.1876
+    },
+    {
+      "variant": "A*_manual",
+      "hops": 4,
+      "runs": 46,
+      "accuracy": 1.0,
+      "mean_expanded": 39.4348,
+      "mean_generated": 166.1087,
+      "mean_steps_success": 4,
+      "mean_redundancy_ratio": 0.9614,
+      "mean_elapsed_ms": 2.2289
+    },
+    {
+      "variant": "A*_GA",
+      "hops": 2,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 2,
+      "mean_generated": 20.3778,
+      "mean_steps_success": 2,
+      "mean_redundancy_ratio": 0.8718,
+      "mean_elapsed_ms": 0.4392
+    },
+    {
+      "variant": "A*_GA",
+      "hops": 3,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 3,
+      "mean_generated": 21.4667,
+      "mean_steps_success": 3,
+      "mean_redundancy_ratio": 0.8315,
+      "mean_elapsed_ms": 0.3459
+    },
+    {
+      "variant": "A*_GA",
+      "hops": 4,
+      "runs": 46,
+      "accuracy": 1.0,
+      "mean_expanded": 4,
+      "mean_generated": 22.7609,
+      "mean_steps_success": 4,
+      "mean_redundancy_ratio": 0.7897,
+      "mean_elapsed_ms": 0.399
+    },
+    {
+      "variant": "A*_GA_rules",
+      "hops": 2,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 2,
+      "mean_generated": 2.6,
+      "mean_steps_success": 2,
+      "mean_redundancy_ratio": 0.0,
+      "mean_elapsed_ms": 0.2392
+    },
+    {
+      "variant": "A*_GA_rules",
+      "hops": 3,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 3,
+      "mean_generated": 3.6,
+      "mean_steps_success": 3,
+      "mean_redundancy_ratio": 0.0,
+      "mean_elapsed_ms": 0.2096
+    },
+    {
+      "variant": "A*_GA_rules",
+      "hops": 4,
+      "runs": 46,
+      "accuracy": 1.0,
+      "mean_expanded": 4,
+      "mean_generated": 4.7609,
+      "mean_steps_success": 4,
+      "mean_redundancy_ratio": 0.0,
+      "mean_elapsed_ms": 0.2279
+    },
+    {
+      "variant": "A*_GA_ML",
+      "hops": 2,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 2,
+      "mean_generated": 20.3778,
+      "mean_steps_success": 2,
+      "mean_redundancy_ratio": 0.8718,
+      "mean_elapsed_ms": 0.4711
+    },
+    {
+      "variant": "A*_GA_ML",
+      "hops": 3,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 3,
+      "mean_generated": 21.4667,
+      "mean_steps_success": 3,
+      "mean_redundancy_ratio": 0.8315,
+      "mean_elapsed_ms": 0.4296
+    },
+    {
+      "variant": "A*_GA_ML",
+      "hops": 4,
+      "runs": 46,
+      "accuracy": 1.0,
+      "mean_expanded": 4,
+      "mean_generated": 22.7609,
+      "mean_steps_success": 4,
+      "mean_redundancy_ratio": 0.7897,
+      "mean_elapsed_ms": 0.4577
+    },
+    {
+      "variant": "Hybrid",
+      "hops": 2,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 2,
+      "mean_generated": 2.6,
+      "mean_steps_success": 2,
+      "mean_redundancy_ratio": 0.0,
+      "mean_elapsed_ms": 0.2482
+    },
+    {
+      "variant": "Hybrid",
+      "hops": 3,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 3,
+      "mean_generated": 3.6,
+      "mean_steps_success": 3,
+      "mean_redundancy_ratio": 0.0,
+      "mean_elapsed_ms": 0.2427
+    },
+    {
+      "variant": "Hybrid",
+      "hops": 4,
+      "runs": 46,
+      "accuracy": 1.0,
+      "mean_expanded": 4,
+      "mean_generated": 4.7609,
+      "mean_steps_success": 4,
+      "mean_redundancy_ratio": 0.0,
+      "mean_elapsed_ms": 0.2378
+    },
+    {
+      "variant": "A*_manual_RAG",
+      "hops": 2,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 2.6,
+      "mean_generated": 24.1556,
+      "mean_steps_success": 2,
+      "mean_redundancy_ratio": 0.8733,
+      "mean_elapsed_ms": 28.0845
+    },
+    {
+      "variant": "A*_manual_RAG",
+      "hops": 3,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 4.2,
+      "mean_generated": 25.8667,
+      "mean_steps_success": 3,
+      "mean_redundancy_ratio": 0.8228,
+      "mean_elapsed_ms": 24.5769
+    },
+    {
+      "variant": "A*_manual_RAG",
+      "hops": 4,
+      "runs": 46,
+      "accuracy": 1.0,
+      "mean_expanded": 5.7609,
+      "mean_generated": 27.7826,
+      "mean_steps_success": 4,
+      "mean_redundancy_ratio": 0.7708,
+      "mean_elapsed_ms": 14.1916
+    },
+    {
+      "variant": "A*_GA_RAG",
+      "hops": 2,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 2,
+      "mean_generated": 20.3778,
+      "mean_steps_success": 2,
+      "mean_redundancy_ratio": 0.8718,
+      "mean_elapsed_ms": 23.6092
+    },
+    {
+      "variant": "A*_GA_RAG",
+      "hops": 3,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 3,
+      "mean_generated": 21.4667,
+      "mean_steps_success": 3,
+      "mean_redundancy_ratio": 0.8315,
+      "mean_elapsed_ms": 19.5316
+    },
+    {
+      "variant": "A*_GA_RAG",
+      "hops": 4,
+      "runs": 46,
+      "accuracy": 1.0,
+      "mean_expanded": 4,
+      "mean_generated": 22.7609,
+      "mean_steps_success": 4,
+      "mean_redundancy_ratio": 0.7897,
+      "mean_elapsed_ms": 10.7963
+    },
+    {
+      "variant": "A*_GA_rules_RAG",
+      "hops": 2,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 2,
+      "mean_generated": 2.6,
+      "mean_steps_success": 2,
+      "mean_redundancy_ratio": 0.0,
+      "mean_elapsed_ms": 3.5061
+    },
+    {
+      "variant": "A*_GA_rules_RAG",
+      "hops": 3,
+      "runs": 45,
+      "accuracy": 1.0,
+      "mean_expanded": 3,
+      "mean_generated": 3.6,
+      "mean_steps_success": 3,
+      "mean_redundancy_ratio": 0.0,
+      "mean_elapsed_ms": 3.9099
+    },
+    {
+      "variant": "A*_GA_rules_RAG",
+      "hops": 4,
+      "runs": 46,
+      "accuracy": 1.0,
+      "mean_expanded": 4,
+      "mean_generated": 4.7609,
+      "mean_steps_success": 4,
+      "mean_redundancy_ratio": 0.0,
+      "mean_elapsed_ms": 4.0591
+    }
+  ],
+  "calibration": {
+    "protocol": "leave-one-question-out by question; raw = LLM score, calibrated = logistic output",
+    "samples": 72,
+    "questions": 18,
+    "positives": 8,
+    "raw": {
+      "brier": 0.24145694444444446,
+      "ece": 0.40097222222222223
+    },
+    "models": {
+      "platt_score_only": {
+        "features": [
+          "llm_score"
+        ],
+        "brier": 0.0926127921174643,
+        "ece": 0.026071480206244446,
+        "accuracy_at_0_5": 0.8888888888888888
+      },
+      "platt_score_legality": {
+        "features": [
+          "llm_score",
+          "program_legal"
+        ],
+        "brier": 0.00096485926949585,
+        "ece": 0.019068890696406555,
+        "accuracy_at_0_5": 1.0
+      },
+      "platt_score_legality_error": {
+        "features": [
+          "llm_score",
+          "program_legal",
+          "program_error_ratio"
+        ],
+        "brier": 0.0008490731759820811,
+        "ece": 0.017885686367229002,
+        "accuracy_at_0_5": 1.0
+      }
+    },
+    "deployed_configuration": "platt_score_legality",
+    "deployed_features": [
+      "llm_score",
+      "program_legal"
+    ],
+    "reliability": [
+      {
+        "bin": "0.0-0.2",
+        "count": 64,
+        "mean_raw": 0.492,
+        "mean_calibrated": 0.0104,
+        "empirical_positive_rate": 0
+      },
+      {
+        "bin": "0.8-1.0",
+        "count": 8,
+        "mean_raw": 0.6725,
+        "mean_calibrated": 0.9118,
+        "empirical_positive_rate": 1
+      }
+    ],
+    "label_definition": "Positive = prefix of an oracle proof path enumerated by dataset.oracle_paths; negative otherwise. This is stricter than local relation/category legality.",
+    "notice": "72 accepted evaluations from 18 questions, recorded from deepseek-flash. Scores are replayed offline; leave-one-question-out prevents the same question from appearing in calibration train and test folds.",
+    "ranking_ablation": {
+      "protocol": "leave-one-question-out calibrator fitted on the other 17 questions; replaces the effective score used by A* priority with calibrated_score",
+      "questions": 18,
+      "raw_guard_mean_expanded": 19.6667,
+      "calibrated_ranking_mean_expanded": 19.6667,
+      "changed_questions": 0,
+      "raw_guard_overrides": 64,
+      "calibrated_ranking_overrides": 64,
+      "delta_expanded": 0.0,
+      "conclusion": "Under the deployed guard, calibrated_score is dominated by program_legal and does not change search expansions on the 18 replay questions; it is best treated as an audit/confidence score rather than an extra ranking signal."
+    }
+  },
+  "contrast_examples_sample": {
+    "question_id": "R212-h2",
+    "path": [
+      "R26:enter:E1"
+    ],
+    "examples": [
+      {
+        "label": "positive",
+        "similarity": 0.523,
+        "hops": 3,
+        "question_id": "R120-h4",
+        "path": [
+          {
+            "edge_id": "R120:enter:E1",
+            "head": "本案例为台式计算机整机诊断",
+            "relation": "supports_rule",
+            "tail": "R120 UEFI和传统启动模式不匹配"
+          },
+          {
+            "edge_id": "R120:conclusion",
+            "head": "R120 UEFI和传统启动模式不匹配",
+            "relation": "concludes",
+            "tail": "候选：固件启动模式不匹配"
+          },
+          {
+            "edge_id": "R120:check",
+            "head": "候选：固件启动模式不匹配",
+            "relation": "has_check",
+            "tail": "记录设置并恢复原有匹配模式"
+          }
+        ]
+      },
+      {
+        "label": "positive",
+        "similarity": 0.523,
+        "hops": 3,
+        "question_id": "R87-h4",
+        "path": [
+          {
+            "edge_id": "R87:enter:E1",
+            "head": "本案例为台式计算机整机诊断",
+            "relation": "supports_rule",
+            "tail": "R87 显卡超频不稳定"
+          },
+          {
+            "edge_id": "R87:conclusion",
+            "head": "R87 显卡超频不稳定",
+            "relation": "concludes",
+            "tail": "候选：显卡超频或降压配置不稳定"
+          },
+          {
+            "edge_id": "R87:check",
+            "head": "候选：显卡超频或降压配置不稳定",
+            "relation": "has_check",
+            "tail": "保持默认参数复测"
+          }
+        ]
+      },
+      {
+        "label": "negative",
+        "similarity": 1.0,
+        "hops": 1,
+        "question_id": "R197-h2",
+        "path": [
+          {
+            "edge_id": "R60:enter:E1",
+            "head": "本案例为台式计算机整机诊断",
+            "relation": "supports_rule",
+            "tail": "R60 内存测试报错"
+          }
+        ]
+      },
+      {
+        "label": "negative",
+        "similarity": 1.0,
+        "hops": 1,
+        "question_id": "R197-h2",
+        "path": [
+          {
+            "edge_id": "R80:enter:E1",
+            "head": "本案例为台式计算机整机诊断",
+            "relation": "supports_rule",
+            "tail": "R80 重置显示驱动后暂时恢复"
+          }
+        ]
+      }
+    ]
+  },
+  "downstream_consumers": [
+    "backend/kg_search/llm.py",
+    "backend/kg_search/api.py",
+    "frontend SearchExperiments.vue / SearchImprovement.vue"
+  ],
+  "protocol_notes": [
+    "基线来自小组五次课堂报告仓库；本目录所有改进实验由个人模块产生。",
+    "真实模型评分仅回放已记录的 deepseek-flash 响应，不伪装成新的在线调用。",
+    "检索索引仅使用训练集前缀（path_samples_train.json），测试题不进入索引。",
+    "所有离线实验固定 budget=80、seed=42；配对子集为 18 道真实 LLM 实验题。",
+    "论文表格中的百分比与均值均由本目录 JSON 直接读取和计算。"
+  ],
+  "limits": [
+    "样本量小：18 题真实 LLM 配对、72 条评分，结论是可行性证据而非统计显著性结论。",
+    "题库和图谱模板化程度高，结果不代表真实硬件故障诊断准确率。",
+    "回放使用真实记录，但无法反映不同时间、不同模型版本或提示词漂移。",
+    "kNN 检索评估在测试集上使用训练前缀，属于同图转导评估，不是跨图谱泛化。",
+    "约束校验只保证查询合同一致，不评估模型解释文本的真实性。"
+  ]
+}

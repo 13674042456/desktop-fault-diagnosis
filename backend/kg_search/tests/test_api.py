@@ -63,6 +63,33 @@ class SearchAPITests(unittest.TestCase):
         self.assertEqual(self.client.get('/api/search-lab/artifacts/.env.local').status_code, 404)
         self.assertEqual(self.client.get('/api/search-lab/artifacts/graph.json').status_code, 200)
 
+    def test_retrieval_variant_runs_offline_and_guard_variants_need_key(self):
+        meta = self.client.get('/api/search-lab/meta').json()
+        for variant in ('A*_manual_RAG', 'A*_manual_LLM_guard', 'A*_manual_LLM_guard_RAG'):
+            self.assertIn(variant, meta['variants'])
+        qid = self.client.get('/api/search-lab/questions?split=test').json()[0]['id']
+        response = self.client.post('/api/search-lab/run', json={'question_id': qid, 'variant': 'A*_manual_RAG'})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['correct'])
+        with patch('kg_search.api.configuration', return_value={'api_key': '', 'model': 'deepseek-flash', 'base_url': 'https://api.deepseek.com'}):
+            for variant in ('A*_manual_LLM_guard', 'A*_manual_LLM_guard_RAG'):
+                response = self.client.post('/api/search-lab/run', json={'question_id': qid, 'variant': variant})
+                self.assertEqual(response.status_code, 503)
+                self.assertEqual(response.json()['detail'], 'DEEPSEEK_NOT_CONFIGURED')
+        demo = self.client.get('/api/search-lab/replay-demo')
+        self.assertEqual(demo.status_code, 200)
+        payload = demo.json()
+        self.assertEqual(payload['mode'], 'offline_replay')
+        self.assertEqual(payload['questions'], 18)
+        self.assertEqual(payload['guard_overrides'], 64)
+        self.assertEqual(payload['baseline']['mean_expanded'], 22.8889)
+        self.assertEqual(payload['guard']['mean_expanded'], 19.6667)
+        self.assertEqual(payload['baseline']['total_llm_calls'], 72)
+        self.assertEqual(payload['guard']['total_llm_calls'], 72)
+        self.assertTrue(payload['artifact_matches'])
+        self.assertEqual(payload['sample_override']['model_legal'], True)
+        self.assertEqual(payload['sample_override']['program_legal'], False)
+
 
 if __name__ == '__main__':
     unittest.main()

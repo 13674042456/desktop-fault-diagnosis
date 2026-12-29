@@ -14,7 +14,9 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
+from .calibration import calibration_vector
 from .dataset import RELATION_LABELS, fingerprint
+from .guard import verify_evaluation
 from .heuristic import heuristic
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -57,7 +59,8 @@ def parse_evaluation(content, allowed_edges):
 
 
 class NodeGuide:
-    def __init__(self, *, transport=None, max_calls=8, timeout=12.0, config=None):
+    def __init__(self, *, transport=None, max_calls=8, timeout=12.0, config=None,
+                 guard=False, retriever=None, calibrator=None, use_calibrated=False):
         self.config = config or configuration()
         self.model, self.provider = self.config['model'], 'deepseek'
         self.live = transport is None
@@ -66,8 +69,16 @@ class NodeGuide:
         # A locally supplied test transport is never classified as real model evidence.
         self.transport = transport or self._request
         self.max_calls, self.timeout = max_calls, timeout
+        # Personal improvement modules: programmatic prefix guard, contrastive
+        # prompt retrieval and small-sample score calibration. All default off
+        # so the baseline NodeGuide behaviour is unchanged.
+        self.guard = bool(guard)
+        self.retriever = retriever
+        self.calibrator = calibrator
+        self.use_calibrated = bool(use_calibrated)
         self.stats = Counter(calls=0, successes=0, errors=0, cache_hits=0, fallbacks=0,
-                             input_tokens=0, output_tokens=0)
+                             input_tokens=0, output_tokens=0,
+                             guard_overrides=0, program_incompatible=0, contrast_prompted=0)
         self.cache, self.audit = {}, []
 
     def _request(self, payload):
@@ -111,6 +122,8 @@ class NodeGuide:
                              'asserts': list(graph.edges[edge_id].asserts),
                              'all_conditions_satisfied': True,
                              'reviewed': graph.edges[edge_id].reviewed} for edge_id in state.path]}
+        if self.retriever is not None:
+            payload['contrast_examples'] = self.retriever.examples(graph, question, state)
         key = fingerprint({'model': self.model, 'payload': payload})
         if key in self.cache:
             self.stats['cache_hits'] += 1
@@ -125,15 +138,38 @@ class NodeGuide:
         record = {'request_sha256': key, 'question_id': question.id, 'path': list(state.path),
                   'requested_model': self.model, 'live': self.live}
         try:
+            if self.retriever is not None:
+                self.stats['contrast_prompted'] += 1
             response = self.transport(payload)
-            result = parse_evaluation(response['content'], state.path)
+            parsed = parse_evaluation(response['content'], state.path)
+            result, info = verify_evaluation(parsed, graph, question, state, enforce=self.guard)
             result['live'] = self.live
             result['fallback'] = False
+            if self.guard and not info['program_legal']:
+                self.stats['program_incompatible'] += 1
+                if info['guard_override']:
+                    self.stats['guard_overrides'] += 1
+            if self.calibrator is not None:
+                row = calibration_vector(self.calibrator.feature_names, info['model_score'],
+                                         info['program_legal'], info['program_error_count'])
+                calibrated = round(self.calibrator.predict(row), 6)
+                result['calibrated_score'] = calibrated
+                if self.use_calibrated:
+                    result['raw_effective_score'] = result['score']
+                    result['score'] = calibrated
+            if self.guard:
+                result['model_legal'] = info['model_legal']
+                result['guard_override'] = info['guard_override']
             self.stats['successes'] += 1
             usage = response.get('usage') or {}
             self.stats['input_tokens'] += int(usage.get('prompt_tokens', 0))
             self.stats['output_tokens'] += int(usage.get('completion_tokens', 0))
-            record.update(status='accepted', returned_model=response.get('model'), evaluation=result, usage=usage)
+            record.update(status='accepted', returned_model=response.get('model'), evaluation=result,
+                          usage=usage, program_legal=info['program_legal'],
+                          program_reasons=info['program_reasons'], model_legal=info['model_legal'],
+                          model_score=info['model_score'], guard_override=info['guard_override'],
+                          calibrated_score=result.get('calibrated_score'),
+                          contrast_examples=len(payload.get('contrast_examples', [])))
         except Exception as exc:
             self.stats['errors'] += 1
             self.stats['fallbacks'] += 1
